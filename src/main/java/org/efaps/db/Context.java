@@ -37,7 +37,6 @@ import org.efaps.admin.user.UserAttributesSet.UserAttributesDefinition;
 import org.efaps.db.databases.AbstractDatabase;
 import org.efaps.db.store.Resource;
 import org.efaps.db.store.Store;
-import org.efaps.db.transaction.ConnectionResource;
 import org.efaps.init.StartupException;
 import org.efaps.util.EFapsException;
 import org.efaps.util.UUIDUtil;
@@ -201,9 +200,6 @@ public final class Context
      */
     private final String requestId;
 
-    /** The connections. */
-    private ConnectionResource connectionResource;
-
     @Inject
     private TransactionManager transactionManager;
 
@@ -316,21 +312,6 @@ public final class Context
         } catch (final SystemException e) {
             throw new EFapsException(getClass(), "abort.SystemException", e);
         }
-    }
-
-    /**
-     * Returns a opened connection resource. If a previous close connection
-     * resource already exists, this already existing connection resource is
-     * returned.
-     *
-     * @return opened connection resource
-     * @throws EFapsException if connection resource cannot be created
-     */
-
-    public ConnectionResource getConnectionResource()
-        throws EFapsException
-    {
-        return connectionResource;
     }
 
     /**
