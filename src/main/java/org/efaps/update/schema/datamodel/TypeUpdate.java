@@ -76,7 +76,7 @@ public class TypeUpdate
      * Link the data model type to allowed event types.
      */
     private static final Link LINK2ALLOWEDEVENT = new Link("Admin_DataModel_TypeEventIsAllowedFor", "To",
-                                                           "Admin_DataModel_Type", "From");
+                    "Admin_DataModel_Type", "From");
 
     /**
      * Link the data model type to a store.
@@ -87,19 +87,19 @@ public class TypeUpdate
      * Link the data model type to a type that it classifies.
      */
     private static final Link LINK2CLASSIFIES = new Link("Admin_DataModel_TypeClassifies", "From",
-                                                         "Admin_DataModel_Type", "To");
+                    "Admin_DataModel_Type", "To");
 
     /**
      * Link the data model type to a tyep used for classification.
      */
     private static final Link LINK2CLASSIFYREL = new Link("Admin_DataModel_TypeClassifyRelation", "From",
-                                                          "Admin_DataModel_Type", "To");
+                    "Admin_DataModel_Type", "To");
 
     /**
      * Link the data model type to a tyep used for classification.
      */
     private static final Link LINK2CLASSIFYCOMPANY = new Link("Admin_DataModel_TypeClassifyCompany", "From",
-                                                          "Admin_User_Company", "To");
+                    "Admin_User_Company", "To");
 
     /**
      * List of all links for the type.
@@ -167,67 +167,65 @@ public class TypeUpdate
          */
         private String dimensionUUID;
         /**
-         * ClassName for this Attribute. (Used in conjunction with
-         * e.g. EnumType and BitEnumType).
+         * ClassName for this Attribute. (Used in conjunction with e.g. EnumType
+         * and BitEnumType).
          */
         private String className;
 
         /**
          * @see org.efaps.update.AbstractUpdate.AbstractDefinition#readXML(java.util.List,
          *      java.util.Map, java.lang.String)
-         * @param _tags list of the tags
-         * @param _attributes attributes
-         * @param _text text
+         * @param xmlTags list of the tags
+         * @param xmlAttributes attributes
+         * @param xmlText text
          * @throws EFapsException on error
          */
         @Override
-        protected void readXML(final List<String> _tags,
-                               final Map<String, String> _attributes,
-                               final String _text)
+        protected void readXML(final List<String> xmlTags,
+                               final Map<String, String> xmlAttributes,
+                               final String xmlText)
             throws EFapsException
         {
 
-            final String value = _tags.get(0);
-            if ("className".equals(value)) {
-                this.className = _text;
-            } else if ("defaultvalue".equals(value)) {
-                this.defaultValue = _text;
-            } else if ("dimensionUUID".equals(value)) {
-                this.dimensionUUID = _text;
-            } else if ("name".equals(value)) {
-                this.name = _text;
-            } else if ("sqlcolumn".equals(value)) {
-                this.sqlColumn = _text;
-            } else if ("sqltable".equals(value)) {
-                this.sqlTable = _text;
-            } else if ("trigger".equals(value)) {
-                if (_tags.size() == 1) {
-                    addEvent(new Event(_attributes.get("name"), EventType.valueOf(_attributes.get("event")),
-                                    _attributes.get("program"), _attributes.get("method"), _attributes.get("index")));
-                } else if (_tags.size() == 2 && "property".equals(_tags.get(1))) {
-                    getEvents().get(getEvents().size() - 1).addProperty(_attributes.get("name"), _text);
-                } else if (_tags.size() == 2 && "propertiesOverwrite".equals(_tags.get(1))) {
-                    getEvents().get(getEvents().size() - 1).addPropertiesOverwrite(
-                                    _attributes.get("systemConfig"), _attributes.get("attribute"));
-                } else {
-                    super.readXML(_tags, _attributes, _text);
+            final String value = xmlTags.get(0);
+            switch (value) {
+                case "className" -> this.className = xmlText;
+                case "defaultvalue" -> this.defaultValue = xmlText;
+                case "dimensionUUID" -> this.dimensionUUID = xmlText;
+                case "name" -> this.name = xmlText;
+                case "sqlcolumn" -> this.sqlColumn = xmlText;
+                case "sqltable" -> this.sqlTable = xmlText;
+                case "type" -> this.type = xmlText;
+                case "typelink" -> this.typeLink = xmlText;
+                case "trigger" -> {
+                    if (xmlTags.size() == 1) {
+                        addEvent(new Event(xmlAttributes.get("name"),
+                                        EventType.valueOf(xmlAttributes.get("event")),
+                                        xmlAttributes.get("program"),
+                                        xmlAttributes.get("method"),
+                                        xmlAttributes.get("index")));
+                    } else if (xmlTags.size() == 2 && "property".equals(xmlTags.get(1))) {
+                        getEvents().get(getEvents().size() - 1).addProperty(xmlAttributes.get("name"), xmlText);
+                    } else if (xmlTags.size() == 2 && "propertiesOverwrite".equals(xmlTags.get(1))) {
+                        getEvents().get(getEvents().size() - 1).addPropertiesOverwrite(
+                                        xmlAttributes.get("systemConfig"), xmlAttributes.get("attribute"));
+                    } else {
+                        super.readXML(xmlTags, xmlAttributes, xmlText);
+                    }
                 }
-            } else if ("type".equals(value)) {
-                this.type = _text;
-            } else if ("typelink".equals(value)) {
-                this.typeLink = _text;
-            } else if ("validate".equals(value)) {
-                if (_tags.size() == 1) {
-                    addEvent(new Event(_attributes.get("name"), EventType.VALIDATE, _attributes.get("program"),
-                                    _attributes.get("method"), _attributes.get("index")));
-                } else if (_tags.size() == 2 && "property".equals(_tags.get(1))) {
-                    getEvents().get(getEvents().size() - 1).addProperty(_attributes.get("name"), _text);
-                } else {
-                    super.readXML(_tags, _attributes, _text);
+                case "validate" -> {
+                    if (xmlTags.size() == 1) {
+                        addEvent(new Event(xmlAttributes.get("name"), EventType.VALIDATE, xmlAttributes.get("program"),
+                                        xmlAttributes.get("method"), xmlAttributes.get("index")));
+                    } else if (xmlTags.size() == 2 && "property".equals(xmlTags.get(1))) {
+                        getEvents().get(getEvents().size() - 1).addProperty(xmlAttributes.get("name"), xmlText);
+                    } else {
+                        super.readXML(xmlTags, xmlAttributes, xmlText);
+                    }
                 }
-            } else {
-                super.readXML(_tags, _attributes, _text);
+                default -> super.readXML(xmlTags, xmlAttributes, xmlText);
             }
+
         }
 
         /**
@@ -515,26 +513,12 @@ public class TypeUpdate
             throws EFapsException
         {
             final String value = _tags.get(0);
-            if ("name".equals(value)) {
-                setName(_text);
-            } else if ("type".equals(value)) {
-                setType(_text);
-            } else if ("uuid".equals(value)) {
-                this.uuid = _text;
-            } else if ("parent".equals(value)) {
-                this.parentType = _text;
-            } else if ("sqltable".equals(value)) {
-                setSqlTable(_text);
-            } else if ("sqlcolumn".equals(value)) {
-                setSqlColumn(_text);
-            } else if ("attribute".equals(value)) {
-                if (_tags.size() == 1) {
-                    this.curAttr = new AttributeDefinition();
-                    this.attributes.add(this.curAttr);
-                } else {
-                    this.curAttr.readXML(_tags.subList(1, _tags.size()), _attributes, _text);
-                }
+            if (value != null){switch (value){case "name" ->setName(_text);case "type" ->setType(_text);case "uuid" ->this.uuid = _text;case "parent" ->this.parentType = _text;case "sqltable" ->setSqlTable(_text);case "sqlcolumn" ->setSqlColumn(_text);case "attribute" ->if (_tags.size() == 1) {
+                this.curAttr = new AttributeDefinition();
+                this.attributes.add(this.curAttr);
             } else {
+                this.curAttr.readXML(_tags.subList(1, _tags.size()), _attributes, _text);
+            }default ->super.readXML(_tags, _attributes, _text);}} else {
                 super.readXML(_tags, _attributes, _text);
             }
         }
@@ -555,7 +539,7 @@ public class TypeUpdate
             query.executeWithoutAccessCheck();
             if (!query.next()) {
                 TypeUpdate.LOG.error("type[{}].attribute[{}]: Parent Type '{}' not found",
-                                new Object[] {_typeName, getName(), this.parentType});
+                                new Object[] { _typeName, getName(), this.parentType });
             }
             return query.getCurrentValue().getId();
         }
@@ -584,7 +568,7 @@ public class TypeUpdate
             // create/update the attributSet
             final QueryBuilder queryBldr = new QueryBuilder(CIAdminDataModel.AttributeSet);
             queryBldr.addWhereAttrEqValue(CIAdminDataModel.AttributeSet.Name, getName());
-            queryBldr.addWhereAttrEqValue(CIAdminDataModel.AttributeSet.ParentType,  _instance.getId());
+            queryBldr.addWhereAttrEqValue(CIAdminDataModel.AttributeSet.ParentType, _instance.getId());
             final InstanceQuery query = queryBldr.getQuery();
             query.executeWithoutAccessCheck();
             Update update = null;
@@ -626,6 +610,7 @@ public class TypeUpdate
      */
     public static class IndexDefinition
     {
+
         /** The msg phrase. */
         private final String msgPhrase;
 
@@ -814,12 +799,13 @@ public class TypeUpdate
             if (multi.next()) {
                 update = new Update(multi.getCurrentInstance());
                 execute = !this.key.equals(multi.getAttribute(CIAdminIndex.IndexField.Key))
-                            || !this.select.equals(multi.getAttribute(CIAdminIndex.IndexField.Select))
-                            || !this.fieldType.equals(multi.getAttribute(CIAdminIndex.IndexField.FieldType))
-                            || transformId == null
-                                && multi.getAttribute(CIAdminIndex.IndexField.TransformerLink) != null
-                            || transformId != null
-                                && !transformId.equals(multi.getAttribute(CIAdminIndex.IndexField.TransformerLink));
+                                || !this.select.equals(multi.getAttribute(CIAdminIndex.IndexField.Select))
+                                || !this.fieldType.equals(multi.getAttribute(CIAdminIndex.IndexField.FieldType))
+                                || transformId == null
+                                                && multi.getAttribute(CIAdminIndex.IndexField.TransformerLink) != null
+                                || transformId != null
+                                                && !transformId.equals(multi
+                                                                .getAttribute(CIAdminIndex.IndexField.TransformerLink));
             } else {
                 execute = true;
                 update = new Insert(CIAdminIndex.IndexField);
@@ -901,8 +887,7 @@ public class TypeUpdate
          * @see #updateInDB
          * @see #addAttribute
          */
-        private final List<TypeUpdate.AttributeSetDefinition> attributeSets
-            = new ArrayList<>();
+        private final List<TypeUpdate.AttributeSetDefinition> attributeSets = new ArrayList<>();
 
         /**
          * Current read attribute definition instance.
@@ -936,99 +921,103 @@ public class TypeUpdate
             throws EFapsException
         {
             final String value = xmlTags.get(0);
-            if ("purpose".equals(value)) {
-                if (xmlTags.size() == 1) {
-                    Integer valueTmp = 0;
-                    if ("true".equalsIgnoreCase(xmlAttributes.get("abstract"))) {
-                        valueTmp = valueTmp + Type.Purpose.ABSTRACT.getInt();
-                    }
-                    if ("true".equalsIgnoreCase(xmlAttributes.get("classification"))) {
-                        valueTmp = valueTmp + Type.Purpose.CLASSIFICATION.getInt();
-                    }
-                    if ("true".equalsIgnoreCase(xmlAttributes.get("GeneralInstance"))) {
-                        valueTmp = valueTmp + Type.Purpose.GENERALINSTANCE.getInt();
-                    }
-                    if ("false".equalsIgnoreCase(xmlAttributes.get("GeneralInstance"))) {
-                        valueTmp = valueTmp + Type.Purpose.NOGENERALINSTANCE.getInt();
-                    }
-                    if ("true".equalsIgnoreCase(xmlAttributes.get("history"))) {
-                        valueTmp = valueTmp + Type.Purpose.HISTORY.getInt();
-                    }
-                    if ("true".equalsIgnoreCase(xmlAttributes.get("soft-delete"))) {
-                        valueTmp = valueTmp + Type.Purpose.SOFTDELETE.getInt();
-                    }
-                    addValue("Purpose", valueTmp.toString());
-                } else if (xmlTags.size() == 2) {
-                    if ("LinkColumn".equals(xmlTags.get(1))) {
-                        getProperties().put(Classification.Keys.LINKATTR.getValue(), xmlText);
-                    } else if ("parent".equals(xmlTags.get(1))) {
-                        this.parentClassType = xmlText;
+            switch (value) {
+                case "parent" -> this.parentType = xmlText;
+                case "store" -> addLink(TypeUpdate.LINK2STORE, new LinkInstance(xmlAttributes.get("name")));
+                case "event-for" -> addLink(TypeUpdate.LINK2ALLOWEDEVENT, new LinkInstance(xmlAttributes.get("type")));
+                case "attribute" -> {
+                    if (xmlTags.size() == 1) {
+                        this.curAttr = new AttributeDefinition();
+                        this.attributes.add(this.curAttr);
+                    } else {
+                        this.curAttr.readXML(xmlTags.subList(1, xmlTags.size()), xmlAttributes, xmlText);
                     }
                 }
-            } else if ("attribute".equals(value)) {
-                if (xmlTags.size() == 1) {
-                    this.curAttr = new AttributeDefinition();
-                    this.attributes.add(this.curAttr);
-                } else {
-                    this.curAttr.readXML(xmlTags.subList(1, xmlTags.size()), xmlAttributes, xmlText);
+                case "attributeset" -> {
+                    if (xmlTags.size() == 1) {
+                        this.curAttrSet = new AttributeSetDefinition();
+                        this.attributeSets.add(this.curAttrSet);
+                    } else {
+                        this.curAttrSet.readXML(xmlTags.subList(1, xmlTags.size()), xmlAttributes, xmlText);
+                    }
                 }
-            } else if ("attributeset".equals(value)) {
-                if (xmlTags.size() == 1) {
-                    this.curAttrSet = new AttributeSetDefinition();
-                    this.attributeSets.add(this.curAttrSet);
-                } else {
-                    this.curAttrSet.readXML(xmlTags.subList(1, xmlTags.size()), xmlAttributes, xmlText);
+                case "trigger" -> {
+                    if (xmlTags.size() == 1) {
+                        addEvent(new Event(xmlAttributes.get("name"),
+                                        EventType.valueOf(xmlAttributes.get("event")),
+                                        xmlAttributes.get("program"),
+                                        xmlAttributes.get("method"), xmlAttributes.get("index")));
+                    } else if (xmlTags.size() == 2 && "property".equals(xmlTags.get(1))) {
+                        getEvents().get(getEvents().size() - 1).addProperty(xmlAttributes.get("name"), xmlText);
+                    } else if (xmlTags.size() == 2 && "propertiesOverwrite".equals(xmlTags.get(1))) {
+                        getEvents().get(getEvents().size() - 1).addPropertiesOverwrite(
+                                        xmlAttributes.get("systemConfig"), xmlAttributes.get("attribute"));
+                    } else {
+                        super.readXML(xmlTags, xmlAttributes, xmlText);
+                    }
                 }
-            } else if ("event-for".equals(value)) {
-                // Adds the name of a allowed event type
-                addLink(TypeUpdate.LINK2ALLOWEDEVENT, new LinkInstance(xmlAttributes.get("type")));
-            } else if ("classifies".equals(value)) {
-                if (xmlTags.size() == 1) {
-                    addLink(TypeUpdate.LINK2CLASSIFIES,
-                                    new LinkInstance(xmlAttributes.get(Classification.Keys.TYPE.getValue())));
-                    addLink(TypeUpdate.LINK2CLASSIFYREL,
-                                    new LinkInstance(xmlAttributes.get(Classification.Keys.RELTYPE.getValue())));
-                    getProperties().put(Classification.Keys.RELTYPEATTR.getValue(),
-                                    xmlAttributes.get(Classification.Keys.RELTYPEATTR.getValue()));
-                    getProperties().put(Classification.Keys.RELLINKATTR.getValue(),
-                                    xmlAttributes.get(Classification.Keys.RELLINKATTR.getValue()));
-                    getProperties().put(Classification.Keys.MULTI.getValue(),
-                                    xmlAttributes.get(Classification.Keys.MULTI.getValue()));
-                } else if (xmlTags.size() == 2 && "company".equals(xmlTags.get(1))) {
-                    addLink(TypeUpdate.LINK2CLASSIFYCOMPANY, new LinkInstance(xmlText));
-                } else {
-                    super.readXML(xmlTags, xmlAttributes, xmlText);
+                case "index" -> {
+                    if (xmlTags.size() == 1) {
+                        this.index = new IndexDefinition(xmlAttributes.get("msgPhrase"));
+                    } else if (xmlTags.size() == 2 && "field".equals(xmlTags.get(1))) {
+                        this.index.addField(new IndexField(xmlAttributes.get("id"),
+                                        xmlAttributes.get("key"),
+                                        xmlAttributes.get("select"),
+                                        xmlAttributes.get("type"),
+                                        xmlAttributes.get("transform")));
+                    } else {
+                        super.readXML(xmlTags, xmlAttributes, xmlText);
+                    }
                 }
-            } else if ("parent".equals(value)) {
-                this.parentType = xmlText;
-            } else if ("store".equals(value)) {
-                addLink(TypeUpdate.LINK2STORE, new LinkInstance(xmlAttributes.get("name")));
-            } else if ("trigger".equals(value)) {
-                if (xmlTags.size() == 1) {
-                    addEvent(new Event(xmlAttributes.get("name"), EventType.valueOf(xmlAttributes.get("event")),
-                                    xmlAttributes.get("program"), xmlAttributes.get("method"), xmlAttributes.get("index")));
-                } else if (xmlTags.size() == 2 && "property".equals(xmlTags.get(1))) {
-                    getEvents().get(getEvents().size() - 1).addProperty(xmlAttributes.get("name"), xmlText);
-                } else if (xmlTags.size() == 2 && "propertiesOverwrite".equals(xmlTags.get(1))) {
-                    getEvents().get(getEvents().size() - 1).addPropertiesOverwrite(
-                                    xmlAttributes.get("systemConfig"), xmlAttributes.get("attribute"));
-                } else {
-                    super.readXML(xmlTags, xmlAttributes, xmlText);
+                case "classifies" -> {
+                    if (xmlTags.size() == 1) {
+                        addLink(TypeUpdate.LINK2CLASSIFIES,
+                                        new LinkInstance(xmlAttributes.get(Classification.Keys.TYPE.getValue())));
+                        addLink(TypeUpdate.LINK2CLASSIFYREL,
+                                        new LinkInstance(xmlAttributes.get(Classification.Keys.RELTYPE.getValue())));
+                        getProperties().put(Classification.Keys.RELTYPEATTR.getValue(),
+                                        xmlAttributes.get(Classification.Keys.RELTYPEATTR.getValue()));
+                        getProperties().put(Classification.Keys.RELLINKATTR.getValue(),
+                                        xmlAttributes.get(Classification.Keys.RELLINKATTR.getValue()));
+                        getProperties().put(Classification.Keys.MULTI.getValue(),
+                                        xmlAttributes.get(Classification.Keys.MULTI.getValue()));
+                    } else if (xmlTags.size() == 2 && "company".equals(xmlTags.get(1))) {
+                        addLink(TypeUpdate.LINK2CLASSIFYCOMPANY, new LinkInstance(xmlText));
+                    } else {
+                        super.readXML(xmlTags, xmlAttributes, xmlText);
+                    }
                 }
-            } else if ("index".equals(value)) {
-                if (xmlTags.size() == 1) {
-                    this.index = new IndexDefinition(xmlAttributes.get("msgPhrase"));
-                } else if (xmlTags.size() == 2 && "field".equals(xmlTags.get(1))) {
-                    this.index.addField(new IndexField(xmlAttributes.get("id"),
-                                    xmlAttributes.get("key"),
-                                    xmlAttributes.get("select"),
-                                    xmlAttributes.get("type"),
-                                    xmlAttributes.get("transform")));
-                } else {
-                    super.readXML(xmlTags, xmlAttributes, xmlText);
+                case "purpose" -> {
+                    if (xmlTags.size() == 1) {
+                        Integer valueTmp = 0;
+                        if ("true".equalsIgnoreCase(xmlAttributes.get("abstract"))) {
+                            valueTmp = valueTmp + Type.Purpose.ABSTRACT.getInt();
+                        }
+                        if ("true".equalsIgnoreCase(xmlAttributes.get("classification"))) {
+                            valueTmp = valueTmp + Type.Purpose.CLASSIFICATION.getInt();
+                        }
+                        if ("true".equalsIgnoreCase(xmlAttributes.get("GeneralInstance"))) {
+                            valueTmp = valueTmp + Type.Purpose.GENERALINSTANCE.getInt();
+                        }
+                        if ("false".equalsIgnoreCase(xmlAttributes.get("GeneralInstance"))) {
+                            valueTmp = valueTmp + Type.Purpose.NOGENERALINSTANCE.getInt();
+                        }
+                        if ("true".equalsIgnoreCase(xmlAttributes.get("history"))) {
+                            valueTmp = valueTmp + Type.Purpose.HISTORY.getInt();
+                        }
+                        if ("true".equalsIgnoreCase(xmlAttributes.get("soft-delete"))) {
+                            valueTmp = valueTmp + Type.Purpose.SOFTDELETE.getInt();
+                        }
+                        addValue("Purpose", valueTmp.toString());
+                    } else if (xmlTags.size() == 2) {
+                        if ("LinkColumn".equals(xmlTags.get(1))) {
+                            getProperties().put(Classification.Keys.LINKATTR.getValue(), xmlText);
+                        } else if ("parent".equals(xmlTags.get(1))) {
+                            this.parentClassType = xmlText;
+                        }
+                    }
                 }
-            } else {
-                super.readXML(xmlTags, xmlAttributes, xmlText);
+                default -> super.readXML(xmlTags, xmlAttributes, xmlText);
             }
         }
 
@@ -1097,7 +1086,7 @@ public class TypeUpdate
                     removeObsoleteAttributes();
                     // update the related index informations
                     if (this.index == null) {
-                        //check needed during first installation
+                        // check needed during first installation
                         if (CIAdminIndex.IndexDefinition.getType() != null
                                         && !CIAdminIndex.IndexDefinition.getType().getAttributes().isEmpty()) {
                             final QueryBuilder queryBldr = new QueryBuilder(CIAdminIndex.IndexDefinition);
