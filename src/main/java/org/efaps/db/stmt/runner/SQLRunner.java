@@ -17,6 +17,8 @@ package org.efaps.db.stmt.runner;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -90,6 +92,7 @@ import org.efaps.eql2.IStatement;
 import org.efaps.eql2.IUpdateElement;
 import org.efaps.eql2.IUpdateElementsStmt;
 import org.efaps.eql2.StmtFlag;
+import org.efaps.util.DateTimeUtil;
 import org.efaps.util.EFapsException;
 import org.efaps.util.cache.CacheReloadException;
 import org.slf4j.Logger;
@@ -572,36 +575,66 @@ public class SQLRunner
     {
         final AbstractDelete delete = (AbstractDelete) runnable;
         for (final Instance instance : delete.getInstances()) {
-            // first remove the storeresource, because the information needed
-            // from the general
-            // instance to actually delete will be removed in the second step
-
-            if (instance.getType().hasStore()) {
-                final var storeRsrc = Context.getThreadContext().getStoreResource(instance, Resource.StoreEvent.DELETE);
-                storeRsrc.delete();
-            }
-
-            delete.triggerListeners();
-
-            final List<DeleteDefintion> defs = new ArrayList<>();
-            defs.addAll(GeneralInstance.getDeleteDefintion(instance));
-            final SQLTable mainTable = instance.getType().getMainTable();
-            for (final SQLTable curTable : instance.getType().getTables()) {
-                if (!curTable.equals(mainTable) && !curTable.isReadOnly()) {
-                    defs.add(new DeleteDefintion(curTable.getSqlTable(), curTable.getSqlColId(), instance.getId()));
+            if (instance.getType().isSoftDelete()) {
+                // register the soft delete
+                final var generalId = instance.getGeneralId();
+                final var userId = Context.getThreadContext().getPersonId();
+                final var timestamp = Timestamp.from(DateTimeUtil.toDBDateTime(OffsetDateTime.now()).toInstant());
+                try {
+                    final var insert = Context.getDbType().newInsert("T_CMGENDEL", "ID", false);
+                    insert.column("ID", generalId);
+                    insert.column("CREATOR", userId);
+                    insert.column("CREATED", timestamp);
+                    insert.execute();
+                } catch (final SQLException e) {
+                    throw new EFapsException(SQLRunner.class, "executeSoftDeletes", e);
                 }
-            }
-            defs.add(new DeleteDefintion(mainTable.getSqlTable(), mainTable.getSqlColId(), instance.getId()));
-            final SQLDelete sqlDelete = Context.getDbType().newDelete(defs.toArray(new DeleteDefintion[defs
-                            .size()]));
-            try {
-                sqlDelete.execute();
-            } catch (final SQLException e) {
-                throw new EFapsException(SQLRunner.class, "executeDeletes", e);
-            }
-            AccessCache.registerUpdate(instance);
-            Queue.registerUpdate(instance);
 
+                // mark as deleted by setting values
+                try {
+                    final var sqlTable = instance.getType().getMainTable().getSqlTable();
+                    final var idColumn = instance.getType().getMainTable().getSqlColId();
+                    final var update = Context.getDbType().newUpdate(sqlTable, idColumn, instance.getId());
+                    update.column("DELETEDBY", userId);
+                    update.column("DELETEDAT", timestamp);
+                    update.execute();
+                } catch (final SQLException e) {
+                    throw new EFapsException(SQLRunner.class, "executeSoftDeletes", e);
+                }
+                delete.triggerListeners();
+                AccessCache.registerUpdate(instance);
+                Queue.registerUpdate(instance);
+            } else {
+                // first remove the storeresource, because the information
+                // needed from the general instance to actually delete will be
+                // removed in the second step
+                if (instance.getType().hasStore()) {
+                    final var storeRsrc = Context.getThreadContext().getStoreResource(instance,
+                                    Resource.StoreEvent.DELETE);
+                    storeRsrc.delete();
+                }
+
+                delete.triggerListeners();
+
+                final List<DeleteDefintion> defs = new ArrayList<>();
+                defs.addAll(GeneralInstance.getDeleteDefintion(instance));
+                final SQLTable mainTable = instance.getType().getMainTable();
+                for (final SQLTable curTable : instance.getType().getTables()) {
+                    if (!curTable.equals(mainTable) && !curTable.isReadOnly()) {
+                        defs.add(new DeleteDefintion(curTable.getSqlTable(), curTable.getSqlColId(), instance.getId()));
+                    }
+                }
+                defs.add(new DeleteDefintion(mainTable.getSqlTable(), mainTable.getSqlColId(), instance.getId()));
+                final SQLDelete sqlDelete = Context.getDbType().newDelete(defs.toArray(new DeleteDefintion[defs
+                                .size()]));
+                try {
+                    sqlDelete.execute();
+                } catch (final SQLException e) {
+                    throw new EFapsException(SQLRunner.class, "executeDeletes", e);
+                }
+                AccessCache.registerUpdate(instance);
+                Queue.registerUpdate(instance);
+            }
         }
     }
 

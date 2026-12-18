@@ -414,6 +414,20 @@ public class CIAdminCommon
         public final CIAttribute ExchangeID = new CIAttribute(this, "ExchangeID");
     }
 
+    public static final _GeneralSoftDelete GeneralSoftDelete = new _GeneralSoftDelete("be49fdc1-55a0-4c29-82d4-43dc2e2a0c6f");
+
+    public static class _GeneralSoftDelete
+        extends CIType
+    {
+        protected _GeneralSoftDelete(final String _uuid)
+        {
+            super(_uuid);
+        }
+        public final CIAttribute Creator = new CIAttribute(this, "Creator");
+        public final CIAttribute Created = new CIAttribute(this, "Created");
+    }
+
+
     public static final _AssociationAbstract AssociationAbstract = new _AssociationAbstract("5a6eb9e3-53dc-4475-b5d3-2667717af585");
 
     public static class _AssociationAbstract
