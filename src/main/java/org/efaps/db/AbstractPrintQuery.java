@@ -900,10 +900,16 @@ public abstract class AbstractPrintQuery
         }
         select.addPart(SQLPart.PARENTHESIS_CLOSE);
 
+        if (getMainType().isSoftDelete()) {
+            select.addPart(SQLPart.AND)
+                            .addColumnPart(0, "DELETEDAT")
+                            .addPart(SQLPart.IS)
+                            .addPart(SQLPart.NULL);
+        }
+
         for (final OneSelect oneSel : this.allSelects) {
             oneSel.append2SQLWhere(select);
         }
-
         return select.getSQL();
     }
 
