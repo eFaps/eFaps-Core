@@ -100,8 +100,10 @@ public class Type
         GENERALINSTANCE,
         /** No GeneralInstane. */
         NOGENERALINSTANCE,
-        /** Has history and therfor cannot be deleted. */
-        HISTORY;
+        /** Has history and therefore cannot be deleted. */
+        HISTORY,
+        /** activates soft-delete for this type **/
+        SOFTDELETE;
 
         /**
          * {@inheritDoc}
