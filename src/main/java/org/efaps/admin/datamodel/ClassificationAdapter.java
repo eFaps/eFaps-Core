@@ -73,7 +73,8 @@ public class ClassificationAdapter
                           String relLinkAttributeName,
                           String relTypeAttributeName,
                           Set<Long> companyIds,
-                          Set<Long> attributeSetIds)
+                          Set<Long> attributeSetIds,
+                          boolean softDelete)
     {
         Classification classification = null;
         try {
@@ -109,6 +110,7 @@ public class ClassificationAdapter
             classification.setRelTypeAttributeName(ProtoUtils.toNullString(relTypeAttributeName));
             classification.setCompanyIds(companyIds);
             classification.setAttributeSetIds(attributeSetIds);
+            classification.setSoftDelete(softDelete);
         } catch (final EFapsException e) {
             LOG.error("Catched", e);
         }

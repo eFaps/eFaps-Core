@@ -23,9 +23,12 @@ import java.util.stream.Collectors;
 import org.efaps.admin.event.EventDefinition;
 import org.efaps.util.cache.CacheReloadException;
 import org.infinispan.protostream.annotations.ProtoField;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class AbstractAdminObjectAdapter
 {
+    private static final Logger LOG = LoggerFactory.getLogger(AbstractAdminObjectAdapter.class);
 
     @ProtoField(number = 1, defaultValue = "0")
     public long getId(AbstractAdminObject uiObject)
@@ -75,8 +78,7 @@ public class AbstractAdminObjectAdapter
                 adminObject.setProperty(entry.getKey(), entry.getValue());
             }
         } catch (final CacheReloadException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            LOG.error("catched error on setting properties", e);
         }
     }
 

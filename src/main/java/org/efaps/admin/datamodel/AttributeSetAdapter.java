@@ -67,7 +67,8 @@ public class AttributeSetAdapter
                         boolean typeFormChecked,
                         boolean classifiedByTypeChecked,
                         boolean accessSetChecked,
-                        Set<Long> attributeSetIds)
+                        Set<Long> attributeSetIds,
+                        boolean softDelete)
     {
         AttributeSet attributeSet = null;
         try {
@@ -95,6 +96,7 @@ public class AttributeSetAdapter
             attributeSet.setAttributeName(attributeName);
             attributeSet.setAttributeIds(attributeIds);
             attributeSet.setSetAttributes(setAttributes);
+            attributeSet.setSoftDelete(softDelete);
             setPropertiesMap(attributeSet, propertyMap);
             setEvents(attributeSet, events, eventChecked);
         } catch (final EFapsException e) {

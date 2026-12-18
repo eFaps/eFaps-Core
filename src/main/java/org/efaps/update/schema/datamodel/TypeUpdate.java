@@ -501,25 +501,35 @@ public class TypeUpdate
         private String uuid;
 
         /**
-         * @param _tags current path as list of single tags
-         * @param _attributes attributes for current path
-         * @param _text content for current path
+         * @param xmlTags current path as list of single tags
+         * @param xmlAttributes attributes for current path
+         * @param xmlText content for current path
          * @throws EFapsException on error
          */
         @Override
-        public void readXML(final List<String> _tags,
-                            final Map<String, String> _attributes,
-                            final String _text)
+        public void readXML(final List<String> xmlTags,
+                            final Map<String, String> xmlAttributes,
+                            final String xmlText)
             throws EFapsException
         {
-            final String value = _tags.get(0);
-            if (value != null){switch (value){case "name" ->setName(_text);case "type" ->setType(_text);case "uuid" ->this.uuid = _text;case "parent" ->this.parentType = _text;case "sqltable" ->setSqlTable(_text);case "sqlcolumn" ->setSqlColumn(_text);case "attribute" ->if (_tags.size() == 1) {
-                this.curAttr = new AttributeDefinition();
-                this.attributes.add(this.curAttr);
-            } else {
-                this.curAttr.readXML(_tags.subList(1, _tags.size()), _attributes, _text);
-            }default ->super.readXML(_tags, _attributes, _text);}} else {
-                super.readXML(_tags, _attributes, _text);
+            final String value = xmlTags.get(0);
+            switch (value) {
+                case "name" -> setName(xmlText);
+                case "type" -> setType(xmlText);
+                case "uuid" -> this.uuid = xmlText;
+                case "parent" ->  this.parentType = xmlText;
+                case "sqltable" -> setSqlTable(xmlText);
+                case "sqlcolumn" -> setSqlColumn(xmlText);
+                case "attribute" -> {
+                    if (xmlTags.size() == 1) {
+                        this.curAttr = new AttributeDefinition();
+                        this.attributes.add(this.curAttr);
+                    } else {
+                        this.curAttr.readXML(xmlTags.subList(1, xmlTags.size()), xmlAttributes, xmlText);
+                    }
+                }
+                default -> super.readXML(xmlTags, xmlAttributes, xmlText);
+
             }
         }
 

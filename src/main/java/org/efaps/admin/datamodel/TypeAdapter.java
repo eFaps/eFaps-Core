@@ -33,6 +33,7 @@ import org.slf4j.LoggerFactory;
 public class TypeAdapter
     extends AbstractAdminObjectAdapter
 {
+
     private static final Logger LOG = LoggerFactory.getLogger(TypeAdapter.class);
 
     @ProtoFactory
@@ -65,7 +66,8 @@ public class TypeAdapter
                 final Map<String, String> propertyMap,
                 List<EventDefinition> events,
                 boolean eventChecked,
-                Set<Long> attributeSetIds)
+                Set<Long> attributeSetIds,
+                boolean softDelete)
     {
         Type type = null;
         try {
@@ -81,7 +83,7 @@ public class TypeAdapter
             type.setTableIds(tableIds);
             type.setAccessSetIds(accessSetIds);
             type.setAccessSetChecked(accessSetChecked);
-            type.setStatusAttributeName(ProtoUtils.toNullString( statusAttributeName));
+            type.setStatusAttributeName(ProtoUtils.toNullString(statusAttributeName));
             type.setCompanyAttributeName(ProtoUtils.toNullString(companyAttributeName));
             type.setAssociationAttributeName(ProtoUtils.toNullString(associationAttributeName));
             type.setGroupAttributeName(ProtoUtils.toNullString(groupAttributeName));
@@ -94,6 +96,7 @@ public class TypeAdapter
             type.setStoreId(storeId);
             type.setAttributeIds(attributeIds);
             type.setAttributeSetIds(attributeSetIds);
+            type.setSoftDelete(softDelete);
             setPropertiesMap(type, propertyMap);
             setEvents(type, events, eventChecked);
         } catch (final CacheReloadException e) {
@@ -244,5 +247,11 @@ public class TypeAdapter
     Set<Long> getAttributeSetIds(Type type)
     {
         return type.getAttributeSetIds();
+    }
+
+    @ProtoField(number = 128, defaultValue = "false")
+    boolean isSoftDelete(Type type)
+    {
+        return type.isSoftDelete();
     }
 }

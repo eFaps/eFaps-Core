@@ -307,6 +307,11 @@ public class Type
     private boolean history;
 
     /**
+     * Is the type using softDelete.
+     */
+    private boolean softDelete;
+
+    /**
      * Are the instance of this type general also. Used as a TRISTATE
      * <ol>
      * <li>null = Inherit the value from the parent.</li>
@@ -468,6 +473,16 @@ public class Type
     protected void setHistory(final boolean _history)
     {
         history = _history;
+    }
+
+    public boolean isSoftDelete()
+    {
+        return softDelete;
+    }
+
+    protected void setSoftDelete(final boolean softDelete)
+    {
+        this.softDelete = softDelete;
     }
 
     /**
@@ -1663,6 +1678,7 @@ public class Type
                 }
                 ret.setAbstract(BitEnumType.isSelected(purpose, Type.Purpose.ABSTRACT));
                 ret.setHistory(BitEnumType.isSelected(purpose, Type.Purpose.HISTORY));
+                ret.setSoftDelete(BitEnumType.isSelected(purpose, Type.Purpose.SOFTDELETE));
                 if (BitEnumType.isSelected(purpose, Type.Purpose.GENERALINSTANCE)) {
                     ret.setGeneralInstance(true);
                 }
