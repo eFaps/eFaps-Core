@@ -16,6 +16,7 @@
 package org.efaps.update.schema.datamodel;
 
 import java.io.Serializable;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -32,6 +33,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.efaps.admin.datamodel.AttributeSet;
 import org.efaps.admin.datamodel.Classification;
 import org.efaps.admin.datamodel.Type;
+import org.efaps.admin.datamodel.attributetype.BitEnumType;
 import org.efaps.admin.event.EventType;
 import org.efaps.admin.index.FieldType;
 import org.efaps.ci.CIAdminCommon;
@@ -39,6 +41,7 @@ import org.efaps.ci.CIAdminDataModel;
 import org.efaps.ci.CIAdminIndex;
 import org.efaps.ci.CIAdminProgram;
 import org.efaps.ci.CIType;
+import org.efaps.db.Context;
 import org.efaps.db.Delete;
 import org.efaps.db.Insert;
 import org.efaps.db.Instance;
@@ -517,7 +520,7 @@ public class TypeUpdate
                 case "name" -> setName(xmlText);
                 case "type" -> setType(xmlText);
                 case "uuid" -> this.uuid = xmlText;
-                case "parent" ->  this.parentType = xmlText;
+                case "parent" -> this.parentType = xmlText;
                 case "sqltable" -> setSqlTable(xmlText);
                 case "sqlcolumn" -> setSqlColumn(xmlText);
                 case "attribute" -> {
@@ -1110,11 +1113,70 @@ public class TypeUpdate
                     } else {
                         this.index.updateInDB(getInstance());
                     }
+                    ensureSoftDelete();
                 }
             } catch (final EFapsException e) {
                 throw new InstallationException(" Type can not be updated", e);
             }
             return ret;
+        }
+
+        private void ensureSoftDelete()
+        {
+            final var purposeValue = getValue("Purpose");
+            if (purposeValue != null) {
+                final var purpose = Integer.valueOf(purposeValue);
+                if (BitEnumType.isSelected(purpose, Type.Purpose.SOFTDELETE)) {
+                    if (getInstance() != null && getInstance().isValid()) {
+
+                        LOG.info("Checking that main sqltable has softdelete columns for: {} - {}", getUUID(),
+                                        getValue("name"));
+
+                        Long currentTypeId = getInstance().getId();
+
+                        final var tableSql = """
+                                        SELECT sqltable
+                                        FROM t_dmattribute dma
+                                        LEFT JOIN t_dmtable dmt ON dmt.id = dma.dmtable
+                                        WHERE dma.dmtype = ? AND dmt.dmtablemain IS NULL
+                                        LIMIT 1
+                                        """;
+                        final var parentSql = """
+                                        SELECT parentdmtype
+                                        FROM t_dmtype
+                                        WHERE id = ?
+                                        """;
+                        while (currentTypeId != null) {
+                            try (var tableStmt = Context.readOnlyConnection().prepareStatement(tableSql);
+                                            var parentStmt = Context.readOnlyConnection().prepareStatement(parentSql)) {
+
+                                tableStmt.setObject(1, currentTypeId);
+                                final var tableRs = tableStmt.executeQuery();
+                                String sqlTable = null;
+                                while (tableRs.next()) {
+                                    sqlTable = tableRs.getString(1);
+                                }
+                                tableRs.close();
+                                if (sqlTable != null) {
+                                    currentTypeId = null;
+                                    Context.getDbType().ensureSoftDeleteColumns(sqlTable);
+                                } else {
+                                    parentStmt.setObject(1, currentTypeId);
+                                    final var parentRs = parentStmt.executeQuery();
+                                    if (parentRs.next()) {
+                                        currentTypeId = parentRs.getLong(1);
+                                    } else {
+                                        currentTypeId = null;
+                                    }
+                                    parentRs.close();
+                                }
+                            } catch (final SQLException | EFapsException e) {
+                                LOG.error("Catched", e);
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         /**

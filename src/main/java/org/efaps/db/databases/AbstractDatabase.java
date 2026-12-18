@@ -47,6 +47,7 @@ import org.joda.time.ReadableDateTime;
 import org.joda.time.format.ISODateTimeFormat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 /**
  * Abstract definition of database specific information and methods like alter
  * of table columns.
@@ -58,14 +59,14 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
 {
 
     /**
-     * Pattern that  will be translated in a pattern that matches any sequence
-     * of zero or more characters.
+     * Pattern that will be translated in a pattern that matches any sequence of
+     * zero or more characters.
      */
     public static final String WILDCARDPATTERN = "*";
 
     /**
-     * Pattern that  will be translated in a pattern that matches any any
-     * single character.
+     * Pattern that will be translated in a pattern that matches any any single
+     * character.
      */
     public static final String SINGLECHARACTERPATTERN = "?";
 
@@ -121,8 +122,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
      * @see #addMapping(ColumnType, String, String, String...)
      * @see #getWriteSQLTypeName(ColumnType)
      */
-    private final Map<AbstractDatabase.ColumnType, String> writeColTypeMap
-        = new HashMap<>();
+    private final Map<AbstractDatabase.ColumnType, String> writeColTypeMap = new HashMap<>();
 
     /**
      * The map stores the mapping between column types used in the database and
@@ -131,8 +131,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
      * @see #addMapping(ColumnType, String, String, String...)
      * @see #getReadColumnTypes(String)
      */
-    private final Map<String, Set<AbstractDatabase.ColumnType>> readColTypeMap
-        = new HashMap<>();
+    private final Map<String, Set<AbstractDatabase.ColumnType>> readColTypeMap = new HashMap<>();
 
     /**
      * The map stores the mapping between column types used in eFaps and the
@@ -140,8 +139,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
      *
      * @see #addMapping(ColumnType, String, String, String...)
      */
-    private final Map<AbstractDatabase.ColumnType, String> nullValueColTypeMap
-        = new HashMap<>();
+    private final Map<AbstractDatabase.ColumnType, String> nullValueColTypeMap = new HashMap<>();
 
     /**
      * Caching for table information read from the SQL database.
@@ -338,10 +336,10 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
     public abstract String getTimestampValue(String _dateString);
 
     /**
-     * Method is used to generate the "dateString" used by the
-     * vendor specific Timestamp cast implementation.
+     * Method is used to generate the "dateString" used by the vendor specific
+     * Timestamp cast implementation.
      *
-     * @param _value    ReadableDateTime to be converted in a String
+     * @param _value ReadableDateTime to be converted in a String
      * @return the str4 date time
      * @see AbstractDatabase#getTimestampValue(String)
      */
@@ -444,23 +442,23 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
         try {
             metaData = Context.readOnlyConnection().getMetaData();
 
-
-        // first test with lower case
-        final ResultSet rs = metaData.getTables(null, null, tableName.toLowerCase(), new String[] { "TABLE" });
-        if (rs.next()) {
-            ret = true;
-        }
-        rs.close();
-
-        // then test with upper case
-        if (!ret) {
-            final ResultSet rsUC = metaData.getTables(null, null, tableName.toUpperCase(), new String[] { "TABLE" });
-            if (rsUC.next()) {
+            // first test with lower case
+            final ResultSet rs = metaData.getTables(null, null, tableName.toLowerCase(), new String[] { "TABLE" });
+            if (rs.next()) {
                 ret = true;
             }
-            rsUC.close();
-        }
-        } catch (final EFapsException  e) {
+            rs.close();
+
+            // then test with upper case
+            if (!ret) {
+                final ResultSet rsUC = metaData.getTables(null, null, tableName.toUpperCase(),
+                                new String[] { "TABLE" });
+                if (rsUC.next()) {
+                    ret = true;
+                }
+                rsUC.close();
+            }
+        } catch (final EFapsException e) {
             throw new SQLException(e);
         }
         return ret;
@@ -524,7 +522,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
     public T createView(final String _view)
         throws SQLException
     {
-        try (var stmt = Context.readWriteConnection().createStatement()){
+        try (var stmt = Context.readWriteConnection().createStatement()) {
             stmt.executeUpdate(new StringBuilder().append("create view ").append(_view)
                             .append(" as select 1").toString());
         } catch (final EFapsException e) {
@@ -679,23 +677,21 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
 
         AbstractDatabase.LOG.debug("    ..SQL> " + cmd.toString());
 
-
-        try (var stmt = Context.readWriteConnection().createStatement()){
+        try (var stmt = Context.readWriteConnection().createStatement()) {
             stmt.execute(cmd.toString());
         } catch (final EFapsException e) {
             throw new SQLException(e);
         }
 
-        @SuppressWarnings("unchecked")
-        final T ret = (T) this;
+        @SuppressWarnings("unchecked") final T ret = (T) this;
         return ret;
     }
 
     /**
-     * @param _con          SQL connection
-     * @param _tableName    name of table to update
-     * @param _columnName   column to update
-     * @param _isNotNull    actual isnull status
+     * @param _con SQL connection
+     * @param _tableName name of table to update
+     * @param _columnName column to update
+     * @param _isNotNull actual isnull status
      * @return this instance
      * @throws SQLException if the column could not be added to the tables
      */
@@ -713,22 +709,21 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
         if (executable) {
             final StringBuilder cmd = new StringBuilder();
             cmd.append("alter table ").append(getTableQuote()).append(_tableName).append(getTableQuote())
-                .append(getAlterColumnIsNotNull(_columnName, _isNotNull));
+                            .append(getAlterColumnIsNotNull(_columnName, _isNotNull));
 
             AbstractDatabase.LOG.debug("    ..SQL> {}", cmd);
 
             // excecute statement
-            try (var stmt = Context.readWriteConnection().createStatement()){
+            try (var stmt = Context.readWriteConnection().createStatement()) {
                 stmt.execute(cmd.toString());
-            }  catch (final EFapsException e) {
+            } catch (final EFapsException e) {
                 throw new SQLException(e);
             }
         } else {
             AbstractDatabase.LOG.warn("Could not alter \"Not NUll\" on table '{}' column '{}'. "
                             + "Perhaps the column contains null values?", _tableName, _columnName);
         }
-        @SuppressWarnings("unchecked")
-        final T ret = (T) this;
+        @SuppressWarnings("unchecked") final T ret = (T) this;
         return ret;
     }
 
@@ -742,9 +737,10 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
 
     /**
      * Check if a specific column contains null values.
-     * @param _con          SQL connection
-     * @param _tableName    name of table to check
-     * @param _columnName   column to check
+     *
+     * @param _con SQL connection
+     * @param _tableName name of table to check
+     * @param _columnName column to check
      * @return true if the column contains nulls, else false
      * @throws SQLException on error
      */
@@ -773,7 +769,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
     {
         final StringBuilder cmd = new StringBuilder();
         cmd.append("alter table ").append(getTableQuote()).append(_tableName).append(getTableQuote())
-            .append(getAlterColumn(_columnName, _columnType));
+                        .append(getAlterColumn(_columnName, _columnType));
         if (_length > 0) {
             cmd.append("(").append(_length);
             if (_scale > 0) {
@@ -785,11 +781,10 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
 
         try (var stmt = Context.readWriteConnection().createStatement()) {
             stmt.execute(cmd.toString());
-        }  catch (final EFapsException e) {
+        } catch (final EFapsException e) {
             throw new SQLException(e);
         }
-        @SuppressWarnings("unchecked")
-        final T ret = (T) this;
+        @SuppressWarnings("unchecked") final T ret = (T) this;
         return ret;
     }
 
@@ -826,7 +821,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
 
         try (var stmt = Context.readWriteConnection().createStatement()) {
             stmt.execute(cmd.toString());
-        }  catch (final EFapsException e) {
+        } catch (final EFapsException e) {
             throw new SQLException(e);
         }
 
@@ -871,8 +866,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
             throw new InstallationException("Foreign key could not be created. SQL statement was:\n"
                             + cmd.toString(), e);
         }
-        @SuppressWarnings("unchecked")
-        final T ret = (T) this;
+        @SuppressWarnings("unchecked") final T ret = (T) this;
         return ret;
     }
 
@@ -899,7 +893,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
         AbstractDatabase.LOG.debug("    ..SQL> " + cmd.toString());
         try (var stmt = Context.readWriteConnection().createStatement()) {
             stmt.execute(cmd.toString());
-        }  catch (final EFapsException e) {
+        } catch (final EFapsException e) {
             throw new SQLException(e);
         }
     }
@@ -917,7 +911,22 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
         AbstractDatabase.LOG.debug("    ..SQL> " + cmd.toString());
         try (var stmt = Context.readWriteConnection().createStatement()) {
             stmt.execute(cmd.toString());
-        }  catch (final EFapsException e) {
+        } catch (final EFapsException e) {
+            throw new SQLException(e);
+        }
+    }
+
+    public void ensureSoftDeleteColumns(final String tableName)
+        throws SQLException
+    {
+        final StringBuilder cmd = new StringBuilder()
+                        .append("ALTER TABLE ").append(tableName)
+                        .append(" ADD COLUMN IF NOT EXISTS deletedAt timestamp,")
+                        .append(" ADD COLUMN IF NOT EXISTS deletedBy bigint;");
+        AbstractDatabase.LOG.debug("    ..SQL> " + cmd.toString());
+        try (var stmt = Context.readWriteConnection().createStatement()) {
+            stmt.execute(cmd.toString());
+        } catch (final EFapsException e) {
             throw new SQLException(e);
         }
     }
@@ -973,11 +982,13 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
         ret = Strings.CS.replace(ret, "_", "\\_");
         // replace any '*' that is not escaped by a '\'
         ret = ret.replaceAll("(?<!\\\\)\\" + AbstractDatabase.WILDCARDPATTERN, "%");
-        // remove the escapecharacter from the '\*' and replace with a simple '*'
+        // remove the escapecharacter from the '\*' and replace with a simple
+        // '*'
         ret = ret.replaceAll("(?>\\\\)\\" + AbstractDatabase.WILDCARDPATTERN, AbstractDatabase.WILDCARDPATTERN);
         // replace any '?' that is not escaped by a '_'
         ret = ret.replaceAll("(?<!\\\\)\\" + AbstractDatabase.SINGLECHARACTERPATTERN, "_");
-        // remove the escapecharacter from the '\?' and replace with a simple '?'
+        // remove the escapecharacter from the '\?' and replace with a simple
+        // '?'
         ret = ret.replaceAll("(?>\\\\)\\" + AbstractDatabase.SINGLECHARACTERPATTERN,
                         AbstractDatabase.SINGLECHARACTERPATTERN);
         return ret;
@@ -1106,6 +1117,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
 
     /**
      * Get the Dialect to access the DataBase using Hibernate.
+     *
      * @return the Dialect for Hibernate
      */
     public abstract String getHibernateDialect();
@@ -1157,8 +1169,9 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
         Statement stmt = null;
         final ResultSet rs;
         if (_sql == null) {
-            rs = Context.readOnlyConnection().getMetaData().getTables(null, null, "%", new String[] { "TABLE", "VIEW" });
-        } else        {
+            rs = Context.readOnlyConnection().getMetaData().getTables(null, null, "%",
+                            new String[] { "TABLE", "VIEW" });
+        } else {
             stmt = Context.readOnlyConnection().createStatement();
             rs = stmt.executeQuery(_sql);
         }
@@ -1280,7 +1293,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
         final ResultSet rs;
         if (_sql == null) {
             rs = Context.readOnlyConnection().getMetaData().getIndexInfo(null, null, "%", true, false);
-        } else        {
+        } else {
             stmt = Context.readOnlyConnection().createStatement();
             rs = stmt.executeQuery(_sql);
         }
@@ -1341,7 +1354,7 @@ public abstract class AbstractDatabase<T extends AbstractDatabase<?>>
         final ResultSet rs;
         if (_sql == null) {
             rs = Context.readOnlyConnection().getMetaData().getImportedKeys(null, null, "%");
-        } else        {
+        } else {
             stmt = Context.readOnlyConnection().createStatement();
             if (_cache4Name.size() == 1) {
                 rs = stmt.executeQuery(String.format(_sql, _cache4Name.keySet().iterator().next().toLowerCase()));
