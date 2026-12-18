@@ -533,8 +533,15 @@ public class Filter
                                                     .map(citerion -> String.valueOf(citerion.getValue()))
                                                     .sorted()
                                                     .forEach(value -> values.add(value));
-
-                                    if (groupedCriteria.get(0) instanceof final RowCriterion rowCriterion) {
+                                    if (groupedCriteria
+                                                    .get(0) instanceof final SoftDeleteCriterion softDeleteCriterion) {
+                                        where.addCriteria(index.intValue(),
+                                                        Collections.singletonList(softDeleteCriterion.getSqlCol()),
+                                                        Comparison.NULL,
+                                                        null,
+                                                        false, Connection.AND)
+                                                        .setMain(true);
+                                    } else if (groupedCriteria.get(0) instanceof final RowCriterion rowCriterion) {
                                         where.addCriteria(index.intValue(),
                                                         Collections.singletonList(rowCriterion.getSqlCol()),
                                                         Comparison.EQUAL,

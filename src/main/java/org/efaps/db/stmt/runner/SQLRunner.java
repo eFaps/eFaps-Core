@@ -48,6 +48,7 @@ import org.efaps.db.stmt.filter.AbstractCriterion;
 import org.efaps.db.stmt.filter.AssociationCriterion;
 import org.efaps.db.stmt.filter.CompanyCriterion;
 import org.efaps.db.stmt.filter.Filter;
+import org.efaps.db.stmt.filter.SoftDeleteCriterion;
 import org.efaps.db.stmt.filter.TypeCriterion;
 import org.efaps.db.stmt.print.AbstractPrint;
 import org.efaps.db.stmt.print.CountQuery;
@@ -274,6 +275,7 @@ public class SQLRunner
                 }
             }
         }
+        addSoftDeleteCriteria(count, criteria);
         addBaseTypeCriteria(count, criteria);
         addBaseCompanyCriteria(count, criteria);
         addBaseAssociationCriteria(count, criteria);
@@ -350,6 +352,7 @@ public class SQLRunner
         }
 
         if (sqlSelect.getColumns().size() > 0) {
+            addSoftDeleteCriteria(_print, criteria);
             addBaseCompanyCriteria(_print, criteria);
             addBaseAssociationCriteria(_print, criteria);
             if (_print instanceof ObjectPrint) {
@@ -393,6 +396,25 @@ public class SQLRunner
     private boolean isCount()
     {
         return runnable instanceof CountQuery;
+    }
+
+    private void addSoftDeleteCriteria(final AbstractPrint print,
+                                       final Set<AbstractCriterion> criteria)
+        throws EFapsException
+    {
+        final List<Type> types = print.getTypes().stream().sorted(Comparator.comparing(Type::getId))
+                        .collect(Collectors.toList());
+        for (final Type type : types) {
+            if (type.isSoftDelete()) {
+                final String tableName = type.getMainTable().getSqlTable();
+                final TableIdx tableIdx = sqlSelect.getIndexer().getTableIdx(tableName);
+                if (tableIdx.isCreated()) {
+                    sqlSelect.from(tableIdx.getTable(), tableIdx.getIdx());
+                }
+                criteria.add(new SoftDeleteCriterion(tableIdx));
+            }
+        }
+
     }
 
     /**
