@@ -22,6 +22,7 @@ import org.efaps.admin.datamodel.SQLTable;
 import org.efaps.db.stmt.filter.AbstractCriterion;
 import org.efaps.db.stmt.filter.AssociationCriterion;
 import org.efaps.db.stmt.filter.CompanyCriterion;
+import org.efaps.db.stmt.filter.SoftDeleteCriterion;
 import org.efaps.db.wrapper.SQLSelect;
 import org.efaps.db.wrapper.TableIndexer.TableIdx;
 import org.efaps.eql2.StmtFlag;
@@ -170,13 +171,18 @@ public class LinktoElement
         throws EFapsException
     {
         final Attribute joinAttr = getAttribute().getLink().getAttribute("ID");
-        if (joinAttr.getParent().isCompanyDependent()) {
+        final var type = joinAttr.getParent();
+
+        if (type.isCompanyDependent()) {
             criteria.addAll(CompanyCriterion.eval(getJoinTableIdx(sqlSelect),
-                            joinAttr.getParent().getCompanyAttribute(), has(StmtFlag.COMPANYINDEPENDENT)));
+                            type.getCompanyAttribute(), has(StmtFlag.COMPANYINDEPENDENT)));
         }
-        if (joinAttr.getParent().hasAssociation()) {
+        if (type.hasAssociation()) {
             criteria.addAll(AssociationCriterion.eval(getJoinTableIdx(sqlSelect),
-                            joinAttr.getParent().getAssociationAttribute(), has(StmtFlag.COMPANYINDEPENDENT)));
+                            type.getAssociationAttribute(), has(StmtFlag.COMPANYINDEPENDENT)));
+        }
+        if (type.isSoftDelete()) {
+            criteria.add(new SoftDeleteCriterion(getJoinTableIdx(sqlSelect)));
         }
     }
 }

@@ -46,7 +46,6 @@ import org.efaps.db.stmt.AbstractFlagged;
 import org.efaps.db.stmt.selection.elements.LinktoElement;
 import org.efaps.db.wrapper.SQLSelect;
 import org.efaps.db.wrapper.SQLSelect.FromTableLeftJoin;
-import org.efaps.db.wrapper.SQLWhere;
 import org.efaps.db.wrapper.SQLWhere.Criteria;
 import org.efaps.db.wrapper.SQLWhere.Group;
 import org.efaps.db.wrapper.SQLWhere.Section;
@@ -516,69 +515,74 @@ public class Filter
                             final Set<AbstractCriterion> criteria)
     {
         if (!criteria.isEmpty()) {
-            final SQLWhere where = sqlSelect.getWhere();
+            sqlSelect.getWhere();
             criteria.stream()
                             .collect(Collectors.groupingBy(AbstractCriterion::getClass,
                                             Collectors.groupingBy(AbstractCriterion::getTableIndex)))
                             .forEach((identity,
                                       tableIndexMap) -> {
                                 tableIndexMap.forEach((index,
-                                                       groupedCriteria) -> {
-                                    final boolean nullable = groupedCriteria.stream()
+                                                       groupedByTableIndex) -> {
+                                    groupedByTableIndex.stream()
                                                     .filter(AbstractCriterion::isNullable)
                                                     .findAny()
                                                     .isPresent();
-                                    final Set<String> values = new LinkedHashSet<>();
-                                    groupedCriteria.stream()
-                                                    .map(citerion -> String.valueOf(citerion.getValue()))
-                                                    .sorted()
-                                                    .forEach(value -> values.add(value));
-                                    if (groupedCriteria
-                                                    .get(0) instanceof final SoftDeleteCriterion softDeleteCriterion) {
-                                        where.addCriteria(index.intValue(),
-                                                        Collections.singletonList(softDeleteCriterion.getSqlCol()),
-                                                        Comparison.NULL,
-                                                        null,
-                                                        false, Connection.AND)
-                                                        .setMain(true);
-                                    } else if (groupedCriteria.get(0) instanceof final RowCriterion rowCriterion) {
-                                        where.addCriteria(index.intValue(),
-                                                        Collections.singletonList(rowCriterion.getSqlCol()),
-                                                        Comparison.EQUAL,
-                                                        Collections.singleton(rowCriterion.getRowColumnValue()),
-                                                        false, Connection.AND)
-                                                        .setMain(true);
-                                    } else if (nullable) {
-                                        final Group group = new Group().setConnection(Connection.AND);
-                                        group.add(new Criteria()
-                                                        .tableIndex(index.intValue())
-                                                        .colName(groupedCriteria.get(0).getSqlCol())
-                                                        .comparison(Comparison.EQUAL)
-                                                        .values(values)
-                                                        .connection(Connection.OR));
-                                        group.add(new Criteria()
-                                                        .tableIndex(index.intValue())
-                                                        .colName(groupedCriteria.get(0).getSqlCol())
-                                                        .comparison(Comparison.EQUAL)
-                                                        .connection(Connection.OR));
-                                        where.section(group);
-                                    } else {
-                                        final var fromTable = sqlSelect.getFromTables().stream()
-                                                        .filter(ft -> (groupedCriteria.get(0).getTableIdx()
-                                                                        .getIdx() == ft.getTableIndex()))
-                                                        .findFirst();
-                                        if (fromTable.isPresent() && fromTable.get() instanceof FromTableLeftJoin) {
-                                            ((FromTableLeftJoin) fromTable.get()).addCriteria(groupedCriteria.get(0));
-                                        } else {
-                                            where.addCriteria(index.intValue(),
-                                                            Collections.singletonList(
-                                                                            groupedCriteria.get(0).getSqlCol()),
-                                                            Comparison.EQUAL, values, false, Connection.AND)
-                                                            .setMain(true);
-                                        }
-                                    }
+                                    addCriteriaByIdentity(sqlSelect, index, groupedByTableIndex);
                                 });
                             });
+        }
+    }
+
+    private void addCriteriaByIdentity(final SQLSelect sqlSelect,
+                                       final Integer index,
+                                       final List<AbstractCriterion> criteriaList)
+    {
+        final var where = sqlSelect.getWhere();
+        // the criteriaList contains only one type of criteria, so by inspecting
+        // it can be decided
+        final var inspect = criteriaList.get(0);
+        if (inspect instanceof final SoftDeleteCriterion softDeleteCriterion) {
+            final var fromTable = sqlSelect.getFromTables().stream()
+                            .filter(ft -> index == ft.getTableIndex())
+                            .findFirst();
+            if (fromTable.isPresent() && fromTable.get() instanceof final FromTableLeftJoin leftJoin) {
+                leftJoin.addCriteria(softDeleteCriterion);
+            } else {
+                where.addCriteria(index, softDeleteCriterion.getSqlCol(), Comparison.NULL, null, Connection.AND)
+                                .setMain(true);
+            }
+        } else if (inspect instanceof RowCriterion) {
+            for (final var criterion : criteriaList) {
+                final var current = (RowCriterion) criterion;
+                where.addCriteria(index, criterion.getSqlCol(), Comparison.EQUAL, current.getRowColumnValue(),
+                                Connection.AND)
+                                .setMain(true);
+            }
+        } else {
+            final boolean nullable = criteriaList.stream()
+                            .filter(AbstractCriterion::isNullable)
+                            .findAny()
+                            .isPresent();
+
+            if (nullable) {
+                LOG.warn("NULLABLE --> should not be used???");
+            } else {
+                final var fromTable = sqlSelect.getFromTables().stream()
+                                .filter(ft -> index == ft.getTableIndex())
+                                .findFirst();
+                if (fromTable.isPresent() && fromTable.get() instanceof FromTableLeftJoin) {
+                    ((FromTableLeftJoin) fromTable.get()).setCriteria(criteriaList);
+                } else {
+                    final var values = criteriaList.stream()
+                                    .map(citerion -> String.valueOf(citerion.getValue()))
+                                    .sorted().collect(Collectors.toCollection(LinkedHashSet::new));
+
+                    where.addCriteria(index.intValue(),
+                                    Collections.singletonList(inspect.getSqlCol()),
+                                    Comparison.EQUAL, values, false, Connection.AND)
+                                    .setMain(true);
+                }
+            }
         }
     }
 

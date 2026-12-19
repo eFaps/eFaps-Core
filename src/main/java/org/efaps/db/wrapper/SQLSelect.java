@@ -16,7 +16,6 @@
 package org.efaps.db.wrapper;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -24,6 +23,7 @@ import java.util.stream.Collectors;
 import org.efaps.db.Context;
 import org.efaps.db.search.section.AbstractQSection;
 import org.efaps.db.stmt.filter.AbstractCriterion;
+import org.efaps.db.stmt.filter.SoftDeleteCriterion;
 import org.efaps.db.wrapper.SQLWhere.Criteria;
 import org.efaps.db.wrapper.SQLWhere.Group;
 import org.efaps.util.EFapsException;
@@ -414,7 +414,7 @@ public class SQLSelect
                         if (((Criteria) section).getTableIndex() == maintable.getTableIndex()) {
                             limiter.getWhere().getSections().add(section);
                         }
-                    } else  if (section instanceof Group) {
+                    } else if (section instanceof Group) {
                         var add = true;
                         for (final var childSection : (Group) section) {
                             add = add && childSection instanceof Criteria
@@ -799,7 +799,7 @@ public class SQLSelect
 
         private final SQLWhere where;
 
-        private AbstractCriterion[] criteria;
+        private List<AbstractCriterion> criteria;
 
         /**
          * Instantiates a new from table left join.
@@ -895,23 +895,12 @@ public class SQLSelect
                                 .append(Context.getDbType().getColumnQuote());
             }
             if (criteria != null) {
-                _cmd.append(" ").append(Context.getDbType().getSQLPart(SQLPart.AND)).append(" ")
-                                .append(getTablePrefix()).append(getTableIndex()).append('.')
-                                .append(Context.getDbType().getColumnQuote())
-                                .append(criteria[0].getSqlCol())
-                                .append(Context.getDbType().getColumnQuote());
-                if (criteria.length == 1) {
-                    _cmd.append(Context.getDbType().getSQLPart(SQLPart.EQUAL))
-                                    .append(criteria[0].getValue());
-                } else {
-                    final var typeIds = Arrays.asList(criteria).stream()
-                                    .map(crit -> String.valueOf(crit.getValue()))
-                                    .collect(Collectors.joining(","));
-                    _cmd.append(Context.getDbType().getSQLPart(SQLPart.IN))
-                                    .append(Context.getDbType().getSQLPart(SQLPart.PARENTHESIS_OPEN))
-                                    .append(typeIds)
-                                    .append(Context.getDbType().getSQLPart(SQLPart.PARENTHESIS_CLOSE));
-                }
+                criteria.stream()
+                                .collect(Collectors.groupingBy(AbstractCriterion::getClass))
+                                .forEach((identity,
+                                          criteriaList) -> {
+                                    addCritera(_cmd, criteriaList);
+                                });
             }
 
             if (where != null) {
@@ -919,6 +908,40 @@ public class SQLSelect
                 where.setStarted(true);
                 where.appendSQL(getTablePrefix(), _cmd);
             }
+        }
+
+        private void addCritera(final StringBuilder _cmd,
+                                final List<AbstractCriterion> criteriaList)
+        {
+            final var inspect = criteriaList.get(0);
+            if (inspect instanceof SoftDeleteCriterion) {
+                _cmd.append(" ").append(Context.getDbType().getSQLPart(SQLPart.AND)).append(" ")
+                                .append(getTablePrefix()).append(getTableIndex()).append('.')
+                                .append(Context.getDbType().getColumnQuote())
+                                .append(inspect.getSqlCol())
+                                .append(Context.getDbType().getColumnQuote()).append(" ")
+                                .append(Context.getDbType().getSQLPart(SQLPart.IS)).append(" ")
+                                .append(Context.getDbType().getSQLPart(SQLPart.NULL)).append(" ");
+            } else {
+                _cmd.append(" ").append(Context.getDbType().getSQLPart(SQLPart.AND)).append(" ")
+                                .append(getTablePrefix()).append(getTableIndex()).append('.')
+                                .append(Context.getDbType().getColumnQuote())
+                                .append(inspect.getSqlCol())
+                                .append(Context.getDbType().getColumnQuote());
+                if (criteriaList.size() == 1) {
+                    _cmd.append(Context.getDbType().getSQLPart(SQLPart.EQUAL))
+                                    .append(inspect.getValue());
+                } else {
+                    final var values = criteriaList.stream()
+                                    .map(crit -> String.valueOf(crit.getValue()))
+                                    .collect(Collectors.joining(","));
+                    _cmd.append(Context.getDbType().getSQLPart(SQLPart.IN))
+                                    .append(Context.getDbType().getSQLPart(SQLPart.PARENTHESIS_OPEN))
+                                    .append(values)
+                                    .append(Context.getDbType().getSQLPart(SQLPart.PARENTHESIS_CLOSE));
+                }
+            }
+
         }
 
         /**
@@ -929,9 +952,17 @@ public class SQLSelect
             return SQLPart.LEFT;
         }
 
-        public void addCriteria(final AbstractCriterion... criteria)
+        public void setCriteria(final List<AbstractCriterion> criteria)
         {
             this.criteria = criteria;
+        }
+
+        public void addCriteria(final AbstractCriterion criteria)
+        {
+            if (this.criteria == null) {
+                this.criteria = new ArrayList<>();
+            }
+            this.criteria.add(criteria);
         }
     }
 
@@ -1227,4 +1258,5 @@ public class SQLSelect
             return cmd.toString();
         }
     }
+
 }

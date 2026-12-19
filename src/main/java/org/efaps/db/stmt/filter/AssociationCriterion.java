@@ -53,7 +53,7 @@ public class AssociationCriterion
     public boolean equals(final Object _obj)
     {
         final boolean ret;
-        if (_obj instanceof final CompanyCriterion obj) {
+        if (_obj instanceof final AssociationCriterion obj) {
             ret = getSqlCol().equals(obj.getSqlCol())
                             && getTypeId() == obj.getTypeId()
                             && isNullable() == obj.isNullable()

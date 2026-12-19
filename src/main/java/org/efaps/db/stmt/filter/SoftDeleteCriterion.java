@@ -31,4 +31,16 @@ public class SoftDeleteCriterion
     {
         return -2;
     }
+
+    @Override
+    public boolean equals(final Object obj)
+    {
+        final boolean ret;
+        if (obj instanceof final SoftDeleteCriterion softDeleteCriterion) {
+            ret = getTableIdx().equals(softDeleteCriterion.getTableIdx());
+        } else {
+            ret = super.equals(obj);
+        }
+        return ret;
+    }
 }
