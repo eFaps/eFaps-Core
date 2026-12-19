@@ -20,24 +20,12 @@ import java.util.UUID;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.efaps.db.Insert;
-import org.efaps.eql.EQLInvoker;
-import org.efaps.eql.InvokerUtil;
-import org.efaps.eql.JSONCI;
-import org.efaps.eql.JSONData;
-import org.efaps.eql.stmt.ICIPrintStmt;
-import org.efaps.eql.stmt.IDeleteStmt;
-import org.efaps.eql.stmt.IEQLStmt;
-import org.efaps.eql.stmt.IExecStmt;
-import org.efaps.eql.stmt.IInsertStmt;
-import org.efaps.eql.stmt.IPrintStmt;
-import org.efaps.eql.stmt.IUpdateStmt;
-import org.efaps.json.ci.AbstractCI;
-import org.efaps.json.data.DataList;
-import org.efaps.json.reply.DeleteEQLReply;
+import org.efaps.db.stmt.DeleteStmt;
+import org.efaps.db.stmt.InsertStmt;
+import org.efaps.db.stmt.PrintStmt;
+import org.efaps.db.stmt.UpdateStmt;
+import org.efaps.eql.EQL;
 import org.efaps.json.reply.ErrorReply;
-import org.efaps.json.reply.ExecuteEQLReply;
-import org.efaps.json.reply.InsertEQLReply;
-import org.efaps.json.reply.UpdateEQLReply;
 import org.efaps.util.EFapsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -85,28 +73,15 @@ public class RestEQLInvoker
             ret = Response.status(Response.Status.PRECONDITION_FAILED).type(MediaType.APPLICATION_JSON)
                             .entity(getJSONReply(reply)).build();
         } else {
-            // only permit print on this url
             try {
-                final EQLInvoker invoker = InvokerUtil.getInvoker();
-                final IEQLStmt eqlStmt = invoker.invoke(stmt);
-                if (invoker.getSyntaxErrors().isEmpty() && eqlStmt instanceof IPrintStmt) {
-                    registerEQLStmt(origin, stmt);
-                    final DataList datalist = JSONData.getDataList((IPrintStmt) eqlStmt);
+                registerEQLStmt(origin, stmt);
+                final var eqlStmt = EQL.getStatement(stmt);
+                if (eqlStmt instanceof final PrintStmt printStmt) {
+                    final var values = printStmt.evaluate().getData();
+                    final var datalist = getJSONReply(values);
                     ret = Response.ok().type(MediaType.APPLICATION_JSON).entity(getJSONReply(datalist)).build();
-                } else if (invoker.getSyntaxErrors().isEmpty() && eqlStmt instanceof ICIPrintStmt) {
-                    registerEQLStmt(origin, stmt);
-                    final AbstractCI<?> ci = JSONCI.getCI((ICIPrintStmt) eqlStmt);
-                    ret = Response.ok().type(MediaType.APPLICATION_JSON).entity(getJSONReply(ci)).build();
                 } else {
-                    final StringBuilder error = new StringBuilder();
-                    for (final String syntaxError : invoker.getSyntaxErrors()) {
-                        LOG.warn(syntaxError);
-                        error.append(syntaxError).append("\n");
-                    }
-                    final ErrorReply reply = new ErrorReply()
-                                    .setError("EQL Syntax Error")
-                                    .setMessage(error.toString());
-                    ret = Response.serverError().type(MediaType.APPLICATION_JSON).entity(getJSONReply(reply)).build();
+                    LOG.warn("Only print on print endpoint");
                 }
             } catch (final Exception e) {
                 LOG.error("Error processing data.", e);
@@ -143,23 +118,13 @@ public class RestEQLInvoker
         } else {
             // only permit updates on this url
             try {
-                final EQLInvoker invoker = InvokerUtil.getInvoker();
-                final IEQLStmt eqlStmt = invoker.invoke(stmt);
-                if (invoker.getSyntaxErrors().isEmpty() && eqlStmt instanceof IUpdateStmt) {
-                    registerEQLStmt(origin, stmt);
-                    final int modified = ((IUpdateStmt) eqlStmt).execute();
-                    ret = Response.ok().type(MediaType.APPLICATION_JSON).entity(
-                                    getJSONReply(new UpdateEQLReply().setModified(modified))).build();
+                registerEQLStmt(origin, stmt);
+                final var eqlStmt = EQL.getStatement(stmt);
+                if (eqlStmt instanceof final UpdateStmt updateStmt) {
+                    updateStmt.execute();
+                    ret = Response.ok().type(MediaType.APPLICATION_JSON).build();
                 } else {
-                    final StringBuilder error = new StringBuilder();
-                    for (final String syntaxError : invoker.getSyntaxErrors()) {
-                        LOG.warn(syntaxError);
-                        error.append(syntaxError).append("\n");
-                    }
-                    final ErrorReply reply = new ErrorReply()
-                                    .setError("EQL Syntax Error")
-                                    .setMessage(error.toString());
-                    ret = Response.serverError().type(MediaType.APPLICATION_JSON).entity(getJSONReply(reply)).build();
+                    LOG.warn("Only update on update endpoint");
                 }
             } catch (final Exception e) {
                 LOG.error("Error processing data.", e);
@@ -194,27 +159,15 @@ public class RestEQLInvoker
             ret = Response.status(Response.Status.PRECONDITION_FAILED).type(MediaType.APPLICATION_JSON)
                             .entity(getJSONReply(reply)).build();
         } else {
-            // only permit insert on this url
+
             try {
-                final EQLInvoker invoker = InvokerUtil.getInvoker();
-                final IEQLStmt eqlStmt = invoker.invoke(stmt);
-                if (invoker.getSyntaxErrors().isEmpty() && eqlStmt instanceof IInsertStmt) {
-                    registerEQLStmt(origin, stmt);
-                    final int modified = ((IInsertStmt) eqlStmt).execute();
-                    final String instance = ((IInsertStmt) eqlStmt).getInstance();
-                    ret = Response.ok().type(MediaType.APPLICATION_JSON).entity(
-                                    getJSONReply(new InsertEQLReply().setInstance(instance).setModified(modified)))
-                                    .build();
+                registerEQLStmt(origin, stmt);
+                final var eqlStmt = EQL.getStatement(stmt);
+                if (eqlStmt instanceof final InsertStmt insertStmt) {
+                    final var instance = insertStmt.execute();
+                    ret = Response.ok().type(MediaType.APPLICATION_JSON).entity(instance.getOid()).build();
                 } else {
-                    final StringBuilder error = new StringBuilder();
-                    for (final String syntaxError : invoker.getSyntaxErrors()) {
-                        LOG.warn(syntaxError);
-                        error.append(syntaxError).append("\n");
-                    }
-                    final ErrorReply reply = new ErrorReply()
-                                    .setError("EQL Syntax Error")
-                                    .setMessage(error.toString());
-                    ret = Response.serverError().type(MediaType.APPLICATION_JSON).entity(getJSONReply(reply)).build();
+                    LOG.warn("Only insert on insert endpoint");
                 }
             } catch (final Exception e) {
                 LOG.error("Error processing data.", e);
@@ -249,77 +202,14 @@ public class RestEQLInvoker
             ret = Response.status(Response.Status.PRECONDITION_FAILED).type(MediaType.APPLICATION_JSON)
                             .entity(getJSONReply(reply)).build();
         } else {
-            // only permit delete on this url
             try {
-                final EQLInvoker invoker = InvokerUtil.getInvoker();
-                final IEQLStmt eqlStmt = invoker.invoke(stmt);
-                if (invoker.getSyntaxErrors().isEmpty() && eqlStmt instanceof IDeleteStmt) {
-                    registerEQLStmt(origin, stmt);
-                    final int modified = ((IDeleteStmt) eqlStmt).execute();
-                    ret = Response.ok().type(MediaType.APPLICATION_JSON).entity(
-                                    getJSONReply(new DeleteEQLReply().setModified(modified))).build();
+                registerEQLStmt(origin, stmt);
+                final var eqlStmt = EQL.getStatement(stmt);
+                if (eqlStmt instanceof final DeleteStmt deleteStmt) {
+                    deleteStmt.execute();
+                    ret = Response.ok().type(MediaType.APPLICATION_JSON).build();
                 } else {
-                    final StringBuilder error = new StringBuilder();
-                    for (final String syntaxError : invoker.getSyntaxErrors()) {
-                        LOG.warn(syntaxError);
-                        error.append(syntaxError).append("\n");
-                    }
-                    final ErrorReply reply = new ErrorReply()
-                                    .setError("EQL Syntax Error")
-                                    .setMessage(error.toString());
-                    ret = Response.serverError().type(MediaType.APPLICATION_JSON).entity(getJSONReply(reply)).build();
-                }
-            } catch (final Exception e) {
-                LOG.error("Error processing data.", e);
-                final ErrorReply reply = new ErrorReply()
-                                .setError(e.getClass().getName())
-                                .setMessage(e.getMessage())
-                                .setStacktrace(ExceptionUtils.getStackTrace(e));
-                ret = Response.serverError().type(MediaType.APPLICATION_JSON).entity(getJSONReply(reply)).build();
-            }
-        }
-        return ret;
-    }
-
-    /**
-     * Execute.
-     *
-     * @param _origin the origin
-     * @param _stmt the stmt
-     * @return not implemented.
-     */
-    @Path("execute")
-    @GET
-    @Produces({ MediaType.APPLICATION_JSON, MediaType.TEXT_PLAIN })
-    public Response execute(@QueryParam("origin") final String origin,
-                            @QueryParam("stmt") final String stmt)
-    {
-        Response ret = null;
-        if (StringUtils.isEmpty(origin) || StringUtils.isEmpty(stmt)) {
-            final ErrorReply reply = new ErrorReply()
-                            .setError("Missing query parameter")
-                            .setMessage("query parameters origin and stmt are required");
-            ret = Response.status(Response.Status.PRECONDITION_FAILED).type(MediaType.APPLICATION_JSON)
-                            .entity(getJSONReply(reply)).build();
-        } else {
-            // only permit execute on this url
-            try {
-                final EQLInvoker invoker = InvokerUtil.getInvoker();
-                final IEQLStmt eqlStmt = invoker.invoke(stmt);
-                if (invoker.getSyntaxErrors().isEmpty() && eqlStmt instanceof IExecStmt) {
-                    registerEQLStmt(origin, stmt);
-                    ret = Response.ok().type(MediaType.APPLICATION_JSON)
-                                    .entity(getJSONReply(new ExecuteEQLReply())).build();
-                } else {
-                    final StringBuilder error = new StringBuilder();
-                    for (final String syntaxError : invoker.getSyntaxErrors()) {
-                        LOG.warn(syntaxError);
-                        error.append(syntaxError).append("\n");
-                    }
-                    final ErrorReply reply = new ErrorReply()
-                                    .setError("EQL Syntax Error")
-                                    .setMessage(error.toString());
-                    ret = Response.serverError().type(MediaType.APPLICATION_JSON).entity(getJSONReply(reply)).build();
+                    LOG.warn("Only insert on insert endpoint");
                 }
             } catch (final Exception e) {
                 LOG.error("Error processing data.", e);

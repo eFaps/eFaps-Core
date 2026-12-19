@@ -35,11 +35,6 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-/**
- * TODO comment!
- *
- * @author The eFaps Team
- */
 @Path("/context")
 public class RestContext
     extends AbstractRest
@@ -57,7 +52,6 @@ public class RestContext
     @Path("confirm")
     @GET
     @Produces({ MediaType.APPLICATION_JSON, MediaType.TEXT_PLAIN })
-    @SuppressWarnings("checkstyle:illegalcatch")
     public Response confirm()
     {
         Response ret = null;
@@ -91,7 +85,6 @@ public class RestContext
     @Path("setCompany")
     @GET
     @Produces({ MediaType.APPLICATION_JSON, MediaType.TEXT_PLAIN })
-    @SuppressWarnings("checkstyle:illegalcatch")
     public Response setCompany(@QueryParam("company") final String _companyStr)
     {
         try {
