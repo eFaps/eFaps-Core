@@ -38,7 +38,6 @@ import org.efaps.db.search.section.QWhereSection;
 import org.efaps.db.wrapper.SQLPart;
 import org.efaps.db.wrapper.SQLSelect;
 import org.efaps.eql.InvokerUtil;
-import org.efaps.eql.stmt.parts.where.AbstractWhere;
 import org.efaps.util.EFapsException;
 import org.efaps.util.cache.CacheReloadException;
 import org.slf4j.Logger;
@@ -117,9 +116,9 @@ public class LinkFromSelect
         throws EFapsException
     {
         if (_where != null) {
-            final List<AbstractWhere> wheres = InvokerUtil.analyzeWheres(_where);
+            final var wheres = InvokerUtil.analyzeWheres(_where);
             QWhereSection whereSection = null;
-            for (final AbstractWhere where : wheres) {
+            for (final var where : wheres) {
                 final AbstractQPart part = QueryBuilder.getQPart(where);
                 if (whereSection == null) {
                     whereSection = new QWhereSection(part);

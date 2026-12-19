@@ -18,8 +18,8 @@ package org.efaps.eql;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.efaps.eql.stmt.impl.NonOpPrint;
-import org.efaps.eql.stmt.parts.where.AbstractWhere;
+import org.efaps.eql2.IPrintQueryStatement;
+import org.efaps.eql2.IWhereTerm;
 import org.efaps.util.EFapsException;
 
 /**
@@ -37,23 +37,15 @@ public final class InvokerUtil
     {
     }
 
-    /**
-     * Gets the.
-     *
-     * @param _where the where
-     * @return the i query part
-     * @throws EFapsException on error
-     */
-    public static List<AbstractWhere> analyzeWheres(final String _where)
+    public static List<IWhereTerm<?>> analyzeWheres(final String where)
         throws EFapsException
     {
-        final List<AbstractWhere> ret = new ArrayList<>();
+        List<IWhereTerm<?>> ret = new ArrayList<>();
         try {
-            final NonOpPrint print = (NonOpPrint) new EQLInvoker().invoke("print query type EFaps_ATypeName where "
-                            + _where + " select attribute[OID]");
-            if (print != null) {
-                ret.addAll(print.getWheres());
-            }
+            final var stmtStr = "print query type EFaps_ATypeName where " + where + " select attribute[OID]";
+
+            final IPrintQueryStatement stmt = (IPrintQueryStatement) EQL.parse(stmtStr);
+            ret = stmt.getQuery().getWhere().getTermsList();
         } catch (final Exception e) {
             throw new EFapsException(InvokerUtil.class.getName(), e);
         }

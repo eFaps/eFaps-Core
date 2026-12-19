@@ -71,15 +71,15 @@ import org.efaps.db.search.value.QNumberValue;
 import org.efaps.db.search.value.QOffsetDateTimeValue;
 import org.efaps.db.search.value.QSQLValue;
 import org.efaps.db.search.value.QStringValue;
-import org.efaps.eql.stmt.parts.where.AbstractWhere;
-import org.efaps.eql.stmt.parts.where.SelectWhere;
+import org.efaps.eql2.IWhereElement;
+import org.efaps.eql2.IWhereElementTerm;
+import org.efaps.eql2.IWhereTerm;
 import org.efaps.util.EFapsException;
 import org.efaps.util.UUIDUtil;
 import org.efaps.util.cache.CacheReloadException;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 
 /**
  * TODO comment!
@@ -88,6 +88,7 @@ import org.slf4j.LoggerFactory;
  */
 public class QueryBuilder
 {
+
     /**
      * Logging instance used in this class.
      */
@@ -155,8 +156,8 @@ public class QueryBuilder
     private boolean includeChildTypes = true;
 
     /**
-     * Must this query be executed company dependent.
-     * (if the type is company dependent)
+     * Must this query be executed company dependent. (if the type is company
+     * dependent)
      */
     private boolean companyDependent = true;
 
@@ -174,7 +175,7 @@ public class QueryBuilder
     private int subQueryIdx = 0;
 
     /**
-     * @param _typeUUID     uuid of the type this query is based on
+     * @param _typeUUID uuid of the type this query is based on
      */
     public QueryBuilder(final UUID _typeUUID)
     {
@@ -182,7 +183,7 @@ public class QueryBuilder
     }
 
     /**
-     * @param _type  type this query is based on
+     * @param _type type this query is based on
      */
     public QueryBuilder(final Type _type)
     {
@@ -190,7 +191,7 @@ public class QueryBuilder
     }
 
     /**
-     * @param _ciType  ciType this query is based on
+     * @param _ciType ciType this query is based on
      */
     public QueryBuilder(final CIType _ciType)
     {
@@ -198,8 +199,9 @@ public class QueryBuilder
     }
 
     /**
-     * Add a type to the QueryBuilder. Search for the common parent
-     * and use it as baseType.
+     * Add a type to the QueryBuilder. Search for the common parent and use it
+     * as baseType.
+     *
      * @param _uuid uudi of the types to be added to the QueryBuilder
      * @throws EFapsException on error
      */
@@ -214,8 +216,9 @@ public class QueryBuilder
     }
 
     /**
-     * Add a type to the QueryBuilder. Search for the common parent
-     * and use it as baseType.
+     * Add a type to the QueryBuilder. Search for the common parent and use it
+     * as baseType.
+     *
      * @param _ciType CIType of the types to be added to the QueryBuilder
      * @throws EFapsException on error
      */
@@ -230,8 +233,9 @@ public class QueryBuilder
     }
 
     /**
-     * Add a type to the QueryBuilder. Search for the common parent
-     * and use it as baseType.
+     * Add a type to the QueryBuilder. Search for the common parent and use it
+     * as baseType.
+     *
      * @param _type types to be added to the QueryBuilder
      * @throws EFapsException on error
      */
@@ -266,7 +270,7 @@ public class QueryBuilder
             }
         }
 
-        //make for every type a list of types up to the parent
+        // make for every type a list of types up to the parent
         final List<List<Type>> typeLists = new ArrayList<>();
         for (final Type type : allType) {
             final List<Type> typesTmp = new ArrayList<>();
@@ -288,12 +292,11 @@ public class QueryBuilder
         }
         if (common.isEmpty()) {
             throw new EFapsException(QueryBuilder.class, "noCommon", allType);
-        } else {
-            // first common type
-            typeUUID = common.iterator().next().getUUID();
-            for (final Type type : allType) {
-                types.add(type.getUUID());
-            }
+        }
+        // first common type
+        typeUUID = common.iterator().next().getUUID();
+        for (final Type type : allType) {
+            types.add(type.getUUID());
         }
         // special case handling
         if (types.size() == 1 && types.iterator().next().equals(typeUUID)) {
@@ -303,7 +306,7 @@ public class QueryBuilder
 
     /**
      * @param _ciAttr Name of the attribute
-     * @param _values    value to be included in the where
+     * @param _values value to be included in the where
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -316,7 +319,7 @@ public class QueryBuilder
 
     /**
      * @param _attrName Name of the attribute
-     * @param _values    value to be included in the where
+     * @param _values value to be included in the where
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -333,8 +336,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _select   Select statement
-     * @param _values   value to be included in the where
+     * @param _select Select statement
+     * @param _values value to be included in the where
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -355,8 +358,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _attr     attribute
-     * @param _values   value to be included in the where
+     * @param _attr attribute
+     * @param _values value to be included in the where
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -374,7 +377,7 @@ public class QueryBuilder
 
     /**
      * @param _ciAttr Name of the attribute
-     * @param _values    value to be included in the where
+     * @param _values value to be included in the where
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -387,7 +390,7 @@ public class QueryBuilder
 
     /**
      * @param _attrName Name of the attribute
-     * @param _values    value to be included in the where
+     * @param _values value to be included in the where
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -404,8 +407,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _attr     attribute
-     * @param _values   value to be included in the where
+     * @param _attr attribute
+     * @param _values value to be included in the where
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -422,8 +425,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _ciAttr   CIAttribute of the attribute
-     * @param _value    value to be included in the where
+     * @param _ciAttr CIAttribute of the attribute
+     * @param _value value to be included in the where
      * @return QLess
      * @throws EFapsException on error
      */
@@ -436,7 +439,7 @@ public class QueryBuilder
 
     /**
      * @param _attrName name of the attribute
-     * @param _value    value to be included in the where
+     * @param _value value to be included in the where
      * @return QLess
      * @throws EFapsException on error
      */
@@ -450,8 +453,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _attr     attribute
-     * @param _value    value to be included in the where
+     * @param _attr attribute
+     * @param _value value to be included in the where
      * @return QLess
      * @throws EFapsException on error
      */
@@ -465,8 +468,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _select   Select statement
-     * @param _value    value to be included in the where
+     * @param _select Select statement
+     * @param _value value to be included in the where
      * @return QGreater
      * @throws EFapsException on error
      */
@@ -482,8 +485,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _select   Select statement
-     * @param _values   values to be included in the where
+     * @param _select Select statement
+     * @param _values values to be included in the where
      * @return QGreater
      * @throws EFapsException on error
      */
@@ -501,10 +504,9 @@ public class QueryBuilder
         return ret;
     }
 
-
     /**
-     * @param _ciAttr   CIAttribute of the attribute
-     * @param _value    value to be included in the where
+     * @param _ciAttr CIAttribute of the attribute
+     * @param _value value to be included in the where
      * @return QLess
      * @throws EFapsException on error
      */
@@ -517,7 +519,7 @@ public class QueryBuilder
 
     /**
      * @param _attrName name of the attribute
-     * @param _value    value to be included in the where
+     * @param _value value to be included in the where
      * @return QGreater
      * @throws EFapsException on error
      */
@@ -531,8 +533,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _attr     attribute
-     * @param _value    value to be included in the where
+     * @param _attr attribute
+     * @param _value value to be included in the where
      * @return QGreater
      * @throws EFapsException on error
      */
@@ -546,8 +548,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _select   Select statement
-     * @param _value    value to be included in the where
+     * @param _select Select statement
+     * @param _value value to be included in the where
      * @return QGreater
      * @throws EFapsException on error
      */
@@ -563,8 +565,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _ciAttr   CIAttribute of the attribute
-     * @param _values    value to be included in the where
+     * @param _ciAttr CIAttribute of the attribute
+     * @param _values value to be included in the where
      * @return QLess
      * @throws EFapsException on error
      */
@@ -576,8 +578,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _attr     attribute
-     * @param _values    value to be included in the where
+     * @param _attr attribute
+     * @param _values value to be included in the where
      * @return QMatch
      * @throws EFapsException on error
      */
@@ -595,7 +597,7 @@ public class QueryBuilder
 
     /**
      * @param _attrName name of the attribute
-     * @param _values    value to be included in the where
+     * @param _values value to be included in the where
      * @return QMatch
      * @throws EFapsException on error
      */
@@ -612,7 +614,7 @@ public class QueryBuilder
     }
 
     /**
-     * @param _classes    value to be included in the where
+     * @param _classes value to be included in the where
      * @return QClassEqual
      * @throws EFapsException on error
      */
@@ -629,7 +631,7 @@ public class QueryBuilder
 
     /**
      * @param _ciAttr Name of the attribute
-     * @param _query    the query
+     * @param _query the query
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -642,7 +644,7 @@ public class QueryBuilder
 
     /**
      * @param _attrName Name of the attribute
-     * @param _query    the query
+     * @param _query the query
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -658,8 +660,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _attr     attribute
-     * @param _query    the query
+     * @param _attr attribute
+     * @param _query the query
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -674,7 +676,7 @@ public class QueryBuilder
 
     /**
      * @param _ciAttr Name of the attribute
-     * @param _query    the query
+     * @param _query the query
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -687,7 +689,7 @@ public class QueryBuilder
 
     /**
      * @param _attrName Name of the attribute
-     * @param _query    the query
+     * @param _query the query
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -703,8 +705,8 @@ public class QueryBuilder
     }
 
     /**
-     * @param _attr     attribute
-     * @param _query    the query
+     * @param _attr attribute
+     * @param _query the query
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -728,7 +730,6 @@ public class QueryBuilder
         return addWhereAttrIsNull(_ciAttr.name);
     }
 
-
     /**
      * @param _attrName Name of the attribute
      * @return QEqual
@@ -743,7 +744,7 @@ public class QueryBuilder
     }
 
     /**
-     * @param _attr     attribute
+     * @param _attr attribute
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -780,7 +781,7 @@ public class QueryBuilder
     }
 
     /**
-     * @param _attr     attribute
+     * @param _attr attribute
      * @return QEqual
      * @throws EFapsException on error
      */
@@ -856,8 +857,9 @@ public class QueryBuilder
 
     /**
      * Get the QAbstractValue for a value.
-     * @param _value    value the QAbstractValue is wanted for
-     * @return  QAbstractValue
+     *
+     * @param _value value the QAbstractValue is wanted for
+     * @return QAbstractValue
      * @throws EFapsException on error
      */
     private AbstractQValue getValue(final Object _value)
@@ -884,7 +886,8 @@ public class QueryBuilder
             ret = new QNumberValue(Status.find((CIStatus) _value).getId());
         } else if (_value instanceof Instance) {
             if (!((Instance) _value).isValid()) {
-                QueryBuilder.LOG.error("the given Instance was not valid and cannot be used as filter criteria", _value);
+                QueryBuilder.LOG.error("the given Instance was not valid and cannot be used as filter criteria",
+                                _value);
                 throw new EFapsException(QueryBuilder.class, "invalid Instance given");
             }
             ret = new QNumberValue(((Instance) _value).getId());
@@ -981,6 +984,7 @@ public class QueryBuilder
 
     /**
      * Get the constructed query.
+     *
      * @return the query
      */
     public InstanceQuery getQuery()
@@ -1000,6 +1004,7 @@ public class QueryBuilder
 
     /**
      * Get the constructed query.
+     *
      * @param _key key to the Query Cache
      * @return the query
      */
@@ -1020,6 +1025,7 @@ public class QueryBuilder
 
     /**
      * Get the constructed query.
+     *
      * @return the query
      */
     public CachedInstanceQuery getCachedQuery4Request()
@@ -1039,8 +1045,9 @@ public class QueryBuilder
 
     /**
      * Method to get an Attribute Query.
-     * @param _attribute attribute the value is wanted for,
-     *        if null the id attribute will be used automatically
+     *
+     * @param _attribute attribute the value is wanted for, if null the id
+     *            attribute will be used automatically
      * @return Attribute Query
      */
     public AttributeQuery getAttributeQuery(final CIAttribute _attribute)
@@ -1050,8 +1057,9 @@ public class QueryBuilder
 
     /**
      * Method to get an Attribute Query.
-     * @param _attributeName name of the attribute the value is wanted for,
-     *        if null the id attribute will be used automatically
+     *
+     * @param _attributeName name of the attribute the value is wanted for, if
+     *            null the id attribute will be used automatically
      * @return Attribute Query
      */
     public AttributeQuery getAttributeQuery(final String _attributeName)
@@ -1060,7 +1068,7 @@ public class QueryBuilder
             try {
                 final String attribute = getAttr4Select(_attributeName);
                 query = new AttributeQuery(typeUUID, attribute.isEmpty() ? _attributeName : attribute)
-                                    .setCompanyDependent(isCompanyDependent());
+                                .setCompanyDependent(isCompanyDependent());
                 prepareQuery();
             } catch (final EFapsException e) {
                 QueryBuilder.LOG.error("Could not open AttributeQuery for uuid: {}", typeUUID);
@@ -1090,6 +1098,7 @@ public class QueryBuilder
 
     /**
      * Prepare the Query.
+     *
      * @throws EFapsException on error
      */
     private void prepareQuery()
@@ -1134,6 +1143,7 @@ public class QueryBuilder
 
     /**
      * Method to get a MultiPrintQuery.
+     *
      * @return MultiPrintQuery based on the InstanceQuery
      * @throws EFapsException on error
      */
@@ -1145,6 +1155,7 @@ public class QueryBuilder
 
     /**
      * Method to get a CachedMultiPrintQuery.
+     *
      * @param _key key used for Caching
      * @return MultiPrintQuery based on the InstanceQuery
      * @throws EFapsException on error
@@ -1157,6 +1168,7 @@ public class QueryBuilder
 
     /**
      * Method to get a CachedMultiPrintQuery.
+     *
      * @return MultiPrintQuery based on the InstanceQuery
      * @throws EFapsException on error
      */
@@ -1179,7 +1191,8 @@ public class QueryBuilder
     /**
      * Setter method for instance variable {@link #includeChildTypes}.
      *
-     * @param _includeChildTypes value for instance variable {@link #includeChildTypes}
+     * @param _includeChildTypes value for instance variable
+     *            {@link #includeChildTypes}
      * @return the query builder
      */
     public QueryBuilder setIncludeChildTypes(final boolean _includeChildTypes)
@@ -1225,7 +1238,7 @@ public class QueryBuilder
     }
 
     /**
-     * @param _select   select the QueryBuilder is wanted for
+     * @param _select select the QueryBuilder is wanted for
      * @return QueryBuilder
      * @throws CacheReloadException on error
      */
@@ -1309,7 +1322,8 @@ public class QueryBuilder
     /**
      * Setter method for instance variable {@link #linkAttributeName}.
      *
-     * @param _linkAttributeName value for instance variable {@link #linkAttributeName}
+     * @param _linkAttributeName value for instance variable
+     *            {@link #linkAttributeName}
      */
     protected void setLinkAttributeName(final String _linkAttributeName)
     {
@@ -1323,13 +1337,14 @@ public class QueryBuilder
      */
     protected String getSelectAttributeName()
     {
-        return selectAttributeName == null ?  "attribute[ID]" : selectAttributeName;
+        return selectAttributeName == null ? "attribute[ID]" : selectAttributeName;
     }
 
     /**
      * Sets the name of the Attribute that select to this AttributeQuery.
      *
-     * @param _selectAttributeName the new name of the Attribute that select to this AttributeQuery
+     * @param _selectAttributeName the new name of the Attribute that select to
+     *            this AttributeQuery
      */
     protected void setSelectAttributeName(final String _selectAttributeName)
     {
@@ -1339,20 +1354,21 @@ public class QueryBuilder
     /**
      * Gets the q part.
      *
-     * @param _where the where
+     * @param where the where
      * @return the q part
      * @throws EFapsException on error
      */
-    public static AbstractQPart getQPart(final AbstractWhere _where)
+    public static AbstractQPart getQPart(final IWhereTerm<?> where)
         throws EFapsException
     {
         AbstractQPart ret = null;
-        if (_where instanceof SelectWhere) {
-            switch (_where.getComparison()) {
+        if (where instanceof final IWhereElementTerm term) {
+            final IWhereElement element = term.getElement();
+            switch (element.getComparison()) {
                 case EQUAL:
                     final QueryBuilder queryBldr = new QueryBuilder((UUID) null);
-                    ret = queryBldr.addWhereSelectEqValue(((SelectWhere) _where).getSelect(), ((SelectWhere) _where)
-                                    .getValues().toArray());
+                    ret = queryBldr.addWhereSelectEqValue(element.getSelect().toString(),
+                                    (Object[]) element.getValues());
                     break;
                 default:
                     break;
