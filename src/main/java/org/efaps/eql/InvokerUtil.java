@@ -18,14 +18,7 @@ package org.efaps.eql;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.efaps.eql.stmt.AbstractCIPrintStmt;
-import org.efaps.eql.stmt.AbstractDeleteStmt;
-import org.efaps.eql.stmt.AbstractExecStmt;
-import org.efaps.eql.stmt.AbstractInsertStmt;
-import org.efaps.eql.stmt.AbstractPrintStmt;
-import org.efaps.eql.stmt.AbstractUpdateStmt;
 import org.efaps.eql.stmt.impl.NonOpPrint;
-import org.efaps.eql.stmt.parts.INestedQueryStmtPart;
 import org.efaps.eql.stmt.parts.where.AbstractWhere;
 import org.efaps.util.EFapsException;
 
@@ -42,62 +35,6 @@ public final class InvokerUtil
      */
     private InvokerUtil()
     {
-    }
-
-    /**
-     * Gets the invoker.
-     *
-     * @return the invoker
-     */
-    public static EQLInvoker getInvoker()
-    {
-        final EQLInvoker ret = new EQLInvoker()
-        {
-            @Override
-            protected AbstractPrintStmt getPrint()
-            {
-                return new PrintStmt();
-            }
-
-            @Override
-            protected AbstractInsertStmt getInsert()
-            {
-                return new InsertStmt();
-            }
-
-            @Override
-            protected AbstractExecStmt getExec()
-            {
-                return new ExecStmt();
-            }
-
-            @Override
-            protected AbstractUpdateStmt getUpdate()
-            {
-                return new UpdateStmt();
-            }
-
-            @Override
-            protected AbstractDeleteStmt getDelete()
-            {
-                return new DeleteStmt();
-            }
-
-            @Override
-            protected INestedQueryStmtPart getNestedQuery()
-            {
-                return super.getNestedQuery();
-            }
-
-            @Override
-            protected AbstractCIPrintStmt getCIPrint()
-            {
-                return new CIPrintStmt();
-            }
-        };
-        ret.getValidator().setDiagnosticClazz(EFapsDiagnostic.class);
-        ret.getValidator().addValidation("EQLJavaValidator.type", new TypeValidation());
-        return ret;
     }
 
     /**

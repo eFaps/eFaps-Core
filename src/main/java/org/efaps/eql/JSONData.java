@@ -71,61 +71,6 @@ public final class JSONData
     }
 
     /**
-     * @param _printStmt Statement the datalist will be created for
-     * @return a DataList
-     * @throws EFapsException on error
-     */
-    @SuppressWarnings("checkstyle:illegalcatch")
-    public static DataList getDataList(final IPrintStmt _printStmt)
-        throws EFapsException
-    {
-        final DataList ret = new DataList();
-        if (_printStmt instanceof PrintStmt) {
-            try {
-                final PrintStmt printStmt = (PrintStmt) _printStmt;
-                final Map<String, AbstractSelect> mapping = printStmt.getAlias2Selects();
-                for (final Map<String, Object> map : printStmt.getData()) {
-                    final ObjectData data = new ObjectData();
-                    for (final Entry<String, AbstractSelect> entry : mapping.entrySet()) {
-                        final Object obj = map.get(entry.getKey());
-                        data.getValues().add(getValue(entry.getKey(), obj));
-                    }
-                    ret.add(data);
-                }
-
-                final Map<String, Boolean> sortMap = printStmt.getSortKey2desc();
-                if (!sortMap.isEmpty()) {
-                    final ComparatorChain<ObjectData> comparator = new ComparatorChain<>();
-                    for (final Entry<String, Boolean> entry : sortMap.entrySet()) {
-                        AbstractValue<?> sortVal = null;
-                        if (StringUtils.isNumeric(entry.getKey())) {
-                            final int idx = Integer.parseInt(entry.getKey());
-                            sortVal = ret.get(0).getValues().get(idx - 1);
-                        } else {
-                            for (final AbstractValue<?> val : ret.get(0).getValues()) {
-                                if (val.getKey().equals(entry.getKey())) {
-                                    sortVal = val;
-                                    break;
-                                }
-                            }
-                        }
-                        comparator.addComparator(new ObjectDataComparator(sortVal, !entry.getValue()));
-                    }
-                    Collections.sort(ret, comparator);
-                }
-                LOG.debug("Generated DataList: {}", ret);
-            } catch (final Exception e) {
-                if (e instanceof EFapsException) {
-                    throw (EFapsException) e;
-                } else {
-                    throw new EFapsException("Could not create JSONData", e);
-                }
-            }
-        }
-        return ret;
-    }
-
-    /**
      * @param _key key the value is wanted for
      * @param _object oebjct to be converted
      * @return AbstractValue for the key
