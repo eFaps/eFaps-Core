@@ -20,7 +20,7 @@ import java.util.UUID;
 import org.efaps.admin.datamodel.Attribute;
 import org.efaps.admin.datamodel.Type;
 import org.efaps.api.ci.DMAttributeType;
-import org.efaps.eql.stmt.ICIPrintStmt;
+import org.efaps.db.stmt.CIPrintStmt;
 import org.efaps.eql2.ICIPrintTypeStatement;
 import org.efaps.json.ci.AbstractCI;
 import org.efaps.json.ci.AttributeType;
@@ -42,55 +42,7 @@ public final class JSONCI
     {
     }
 
-    /**
-     * Gets the ci.
-     *
-     * @param _stmt the stmt
-     * @return the ci
-     * @throws CacheReloadException the cache reload exception
-     */
-    public static AbstractCI<?> getCI(final ICIPrintStmt _stmt)
-        throws CacheReloadException
-    {
-        AbstractCI<?> ret = null;
-        switch (_stmt.getCINature()) {
-            case TYPE:
-                final Type type;
-                if (UUIDUtil.isUUID(_stmt.getCI())) {
-                    type = Type.get(UUID.fromString(_stmt.getCI()));
-                } else {
-                    type = Type.get(_stmt.getCI());
-                }
-                if (type != null) {
-                    final org.efaps.json.ci.Type jsonType = new org.efaps.json.ci.Type().setName(type.getName())
-                                    .setUUID(type.getUUID())
-                                    .setId(type.getId());
-                    for (final Attribute attr : type.getAttributes().values()) {
-                        final AttributeType attrType = new AttributeType().setName(attr.getAttributeType().getName());
-                        switch (DMAttributeType.fromValue(attr.getAttributeType().getName())) {
-                            case LINK:
-                            case LINK_WITH_RANGES:
-                            case STATUS:
-                                if (attr.hasLink()) {
-                                    attrType.setInfo(attr.getLink().getName() + ", " + attr.getLink().getUUID());
-                                }
-                                break;
-                            default:
-                                break;
-                        }
-                        jsonType.addAttribute(
-                                        new org.efaps.json.ci.Attribute().setName(attr.getName()).setType(attrType));
-                    }
-                    ret = jsonType;
-                }
-                break;
-            default:
-                break;
-        }
-        return ret;
-    }
-
-    public static AbstractCI<?> getCI(final org.efaps.db.stmt.CIPrintStmt _stmt)
+    public static AbstractCI<?> getCI(final CIPrintStmt _stmt)
         throws CacheReloadException
     {
         final var eqlStmt = _stmt.getStmt();
