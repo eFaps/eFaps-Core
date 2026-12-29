@@ -1628,7 +1628,7 @@ public final class Person
         try {
 
             StringBuilder cmd = new StringBuilder();
-            // TODO: check for uniqueness!
+            // TODO: check for uniqueness!  this is never used
             if (Context.getDbType().supportsGetGeneratedKeys()) {
                 cmd.append("insert into ").append(persType.getMainTable().getSqlTable()).append(
                                 "(TYPEID,NAME,UUID,CREATOR,CREATED,MODIFIER,MODIFIED) ").append("values (");
@@ -1648,8 +1648,7 @@ public final class Person
                             .append(personId).append(",")
                             .append(Context.getDbType().getCurrentTimeStamp()).append(")");
 
-            try (var stmt = Context.readWriteConnection().prepareStatement(cmd.toString(), new String[] { "ID" })) {
-
+            try (var stmt = Context.readWriteConnection().prepareStatement(cmd.toString())) {
                 final int rows = stmt.executeUpdate();
                 if (rows == 0) {
                     Person.LOG.error("could not execute '" + cmd.toString() + "' for JAAS system '"

@@ -40,7 +40,7 @@ public class DataBaseConnection
                                               final String[] columns)
         throws SQLException
     {
-        return connection.prepareStatement(sql, new String[] { "ID" });
+        return connection.prepareStatement(sql, columns);
     }
 
     public Statement createStatement()
